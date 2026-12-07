@@ -1,9 +1,8 @@
-import { ArrowUpRight, Rss, Zap, Play, Clock, Sparkles } from "lucide-react";
+import { ArrowUpRight, Rss, Clock, CheckCircle2 } from "lucide-react";
 import { currentlyBuilding } from "@/data/portfolio";
 import { useDynamicBlogs } from "@/hooks/usePortfolioData";
 import { Section, SectionHeading } from "./Section";
 import { Reveal } from "./Reveal";
-import { TiltCard } from "./TiltCard";
 import { Link } from "@tanstack/react-router";
 
 export function LiveActivity() {
@@ -13,128 +12,94 @@ export function LiveActivity() {
   return (
     <Section id="activity">
       <SectionHeading
-        eyebrow="ENGINEERING RADAR & ROADMAP"
-        title="Live Sprints & Tech Dispatches"
-        desc="Real-time look at current engineering sprints, architectural experiments, and published publications."
+        number="09"
+        eyebrow="Continuous Learning & Activity"
+        title="Current engineering focus & technical notes."
+        desc="What I am actively building, learning, and writing about—distinguishing ongoing work from completed projects."
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Left Column: Active Engineering Sprints */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.1fr] items-start">
+        {/* Left: Active Learning & Development Focus */}
         <Reveal>
-          <div className="panel h-full rounded-3xl border border-border/80 bg-card/75 p-6 backdrop-blur-md shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="mb-5 flex items-center justify-between border-b border-border/50 pb-3">
-                <p className="mono flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                  <span className="relative flex size-2">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-                  </span>
-                  Active Engineering Sprints
-                </p>
-                <span className="mono rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
-                  Q3/Q4 2026
+          <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-7 backdrop-blur-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border/50">
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="mono text-xs font-bold uppercase tracking-wider text-foreground">
+                  Active Learning &amp; Sprints
                 </span>
               </div>
-
-              <ul className="space-y-5">
-                {currentlyBuilding.map((item, i) => (
-                  <li key={item.title} className="relative pl-6">
-                    <span
-                      className="absolute left-0 top-1.5 size-2.5 rounded-full border-2 border-primary bg-background shadow-sm"
-                    />
-                    {i !== currentlyBuilding.length - 1 && (
-                      <span className="absolute left-[4.5px] top-4 h-[calc(100%+0.75rem)] w-px bg-border/80" />
-                    )}
-                    <div className="rounded-xl border border-border/50 bg-secondary/30 p-3 hover:border-primary/40 transition-colors">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs sm:text-sm font-bold text-foreground">
-                          {item.title}
-                        </p>
-                        <span className="mono text-[9px] font-semibold uppercase text-primary">
-                          Sprint #{i + 1}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        {item.note}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <span className="mono rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+                In Progress
+              </span>
             </div>
 
-            <div className="mt-6 border-t border-border/40 pt-4 flex items-center justify-between text-xs text-muted-foreground mono">
-              <span>Sprint Methodology: Agile &amp; Clean</span>
-              <span className="text-emerald-400">● 100% On-Track</span>
+            <div className="space-y-4">
+              {currentlyBuilding.map((item, i) => (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-border/60 bg-secondary/30 p-4 transition-colors hover:border-primary/40"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h4 className="text-sm font-bold text-foreground">{item.title}</h4>
+                    <span className="mono text-[10px] font-semibold text-primary">
+                      Focus #{i + 1}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{item.note}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground mono">
+              <span>Status: Active</span>
+              <span className="text-emerald-400">● Consistent Progress</span>
             </div>
           </div>
         </Reveal>
 
-        {/* Right Column: Latest Tech Dispatches & Articles */}
+        {/* Right: Technical Notes & Published Articles */}
         <Reveal delay={0.08}>
-          <div className="panel h-full rounded-3xl border border-border/80 bg-card/75 p-6 backdrop-blur-md shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="mb-5 flex items-center justify-between border-b border-border/50 pb-3">
-                <p className="mono flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                  <Rss className="size-3.5 text-primary" /> Technical Dispatches &amp; Articles
-                </p>
-                <Link
-                  to="/blog"
-                  className="mono text-xs text-primary hover:underline flex items-center gap-1 font-semibold"
-                >
-                  All publications ↗
-                </Link>
+          <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-7 backdrop-blur-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border/50">
+              <div className="flex items-center gap-2">
+                <Rss className="size-4 text-primary" />
+                <span className="mono text-xs font-bold uppercase tracking-wider text-foreground">
+                  Technical Articles &amp; Writeups
+                </span>
               </div>
-
-              <div className="grid gap-3.5">
-                {latestBlogs.map((post) => (
-                  <TiltCard key={post.id || post.title} max={4}>
-                    <Link
-                      to="/blog"
-                      hash={post.slug}
-                      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/70 bg-secondary/30 p-4 transition-all duration-300 hover:border-primary/50 hover:bg-secondary/60 hover:shadow-md"
-                    >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="mono rounded bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                            {post.category || "Full Stack"}
-                          </span>
-                          {post.videoUrl && (
-                            <span className="inline-flex items-center gap-1 rounded bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-400">
-                              <Play className="size-2.5 fill-rose-400" /> Video
-                            </span>
-                          )}
-                          <span className="text-[11px] text-muted-foreground">•</span>
-                          <span className="mono text-[11px] text-muted-foreground">
-                            {new Date(post.createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                        </div>
-                        <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                          {post.title}
-                        </h4>
-                        <p className="text-xs text-muted-foreground line-clamp-1 leading-relaxed">
-                          {post.excerpt}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 flex items-center gap-1 text-xs font-semibold text-primary group-hover:translate-x-1 transition-transform">
-                        <span>Read</span>
-                        <ArrowUpRight className="size-3.5" />
-                      </div>
-                    </Link>
-                  </TiltCard>
-                ))}
-              </div>
+              <Link
+                to="/blog"
+                className="mono text-xs text-primary hover:underline flex items-center gap-1 font-semibold"
+              >
+                All articles ↗
+              </Link>
             </div>
 
-            <div className="mt-6 border-t border-border/40 pt-4 flex items-center justify-between text-xs text-muted-foreground">
-              <span>Deep architectural breakdowns &amp; code solutions</span>
-              <Link to="/blog" className="text-primary font-semibold hover:underline">
-                Explore Blog Feed →
-              </Link>
+            <div className="space-y-3">
+              {latestBlogs.map((post) => (
+                <Link
+                  key={post.id || post.title}
+                  to="/blog"
+                  hash={post.slug}
+                  className="group block rounded-2xl border border-border/60 bg-secondary/25 p-4 transition-all hover:border-primary/50 hover:bg-secondary/50"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="mono text-[10px] rounded bg-primary/10 px-2 py-0.5 text-primary font-semibold">
+                      {post.category || "Web Engineering"}
+                    </span>
+                    <span className="mono text-[10px] text-muted-foreground flex items-center gap-1">
+                      <Clock className="size-3" /> {post.readTime || "4 min"}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                    {post.title}
+                  </h4>
+                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    {post.excerpt}
+                  </p>
+                </Link>
+              ))}
             </div>
           </div>
         </Reveal>

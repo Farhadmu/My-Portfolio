@@ -71,62 +71,125 @@ export function AskFarhadAI() {
   };
 
   // Intelligent local semantic answer engine
-  const generateAIResponse = (query: string): { text: string; links?: { label: string; url?: string; action?: () => void }[] } => {
+  const generateAIResponse = (
+    query: string,
+  ): { text: string; links?: { label: string; url?: string; action?: () => void }[] } => {
     const q = query.toLowerCase();
 
     // Tech Stack & Skills
-    if (q.includes("skill") || q.includes("stack") || q.includes("technolog") || q.includes("language") || q.includes("react") || q.includes("next")) {
+    if (
+      q.includes("skill") ||
+      q.includes("stack") ||
+      q.includes("technolog") ||
+      q.includes("language") ||
+      q.includes("react") ||
+      q.includes("next")
+    ) {
       return {
         text: `Farhad's primary stack centers around modern **Frontend & Full-Stack Engineering**:\n\n- **Languages**: TypeScript, JavaScript (ESNext), C++ (Daily DSA), Python, SQL\n- **Frontend**: React 19, Next.js 15 (App Router), Tailwind CSS, Three.js / React Three Fiber, Framer Motion\n- **Backend & DB**: Node.js, Express, PostgreSQL, MongoDB, Supabase, Firebase, Redis\n- **DevOps & Tools**: Docker, Git, Linux (Garuda Linux daily driver), Postman, Vite`,
         links: [
-          { label: "View Technical Skills Section", action: () => document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "View Technical Skills Section",
+            action: () => document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" }),
+          },
         ],
       };
     }
 
     // Projects & Work
-    if (q.includes("project") || q.includes("fixitnow") || q.includes("keenkeeper") || q.includes("portfolio") || q.includes("app")) {
+    if (
+      q.includes("project") ||
+      q.includes("fixitnow") ||
+      q.includes("keenkeeper") ||
+      q.includes("portfolio") ||
+      q.includes("app")
+    ) {
       return {
         text: `Farhad has built **10+ production-grade web products**. Here are his top flagship builds:\n\n1. **FixItNow**: A full-stack Home Service Marketplace with dedicated role-based dashboards (Customer, Technician, Admin), JWT middleware protection, and Stripe Checkout payments.\n2. **KeenKeeper**: An encrypted personal knowledge vault with markdown editing, tag hierarchies, and instant cloud sync.\n3. **DriveFleet**: Intelligent vehicle fleet management platform with real-time operational status.\n4. **JobTracker**: Visual Kanban pipeline to streamline software engineering job applications.`,
         links: [
-          { label: "Explore Projects Section", action: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "Explore Projects Section",
+            action: () =>
+              document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }),
+          },
         ],
       };
     }
 
     // Availability / Hiring / Jobs
-    if (q.includes("hire") || q.includes("job") || q.includes("intern") || q.includes("availab") || q.includes("rate") || q.includes("work with")) {
+    if (
+      q.includes("hire") ||
+      q.includes("job") ||
+      q.includes("intern") ||
+      q.includes("availab") ||
+      q.includes("rate") ||
+      q.includes("work with")
+    ) {
       return {
         text: `**Yes, Farhad is actively open to opportunities!**\n\n- **Roles**: Software Engineering Roles, Full-Stack / Frontend Developer positions, Contract Architectural Reviews, and Summer Internships.\n- **Location**: Based in Comilla/Dhaka, Bangladesh, with full capability for global Remote work across any timezone.\n- **Response Time**: Usually responds within a few hours via WhatsApp or Email.`,
         links: [
-          { label: "Open Contact Form", action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "Open Contact Form",
+            action: () =>
+              document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }),
+          },
           { label: "Chat on WhatsApp", url: profile.whatsapp },
         ],
       };
     }
 
     // Education & University
-    if (q.includes("education") || q.includes("university") || q.includes("baiust") || q.includes("degree") || q.includes("student") || q.includes("study")) {
+    if (
+      q.includes("education") ||
+      q.includes("university") ||
+      q.includes("baiust") ||
+      q.includes("degree") ||
+      q.includes("student") ||
+      q.includes("study")
+    ) {
       return {
         text: `Farhad is currently pursuing his **B.Sc. in Computer Science & Engineering (CSE)** at **Bangladesh Army International University of Science and Technology (BAIUST)**.\n\nHis academic focus includes Data Structures & Algorithms, Object-Oriented Programming, Database Systems, Computer Networks, and Operating Systems.`,
         links: [
-          { label: "View Education Details", action: () => document.getElementById("education")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "View Education Details",
+            action: () =>
+              document.getElementById("education")?.scrollIntoView({ behavior: "smooth" }),
+          },
         ],
       };
     }
 
     // Hackathons & Achievements / SUST
-    if (q.includes("sust") || q.includes("carnival") || q.includes("hackathon") || q.includes("award") || q.includes("achievement") || q.includes("contest") || q.includes("competitive")) {
+    if (
+      q.includes("sust") ||
+      q.includes("carnival") ||
+      q.includes("hackathon") ||
+      q.includes("award") ||
+      q.includes("achievement") ||
+      q.includes("contest") ||
+      q.includes("competitive")
+    ) {
       return {
         text: `Farhad has an active track record in competitive programming and hackathons:\n\n- **6th Place at SUST CSE Carnival '26**: Nationwide competitive programming and software engineering hackathon at Shahjalal University of Science & Technology.\n- **Top 300 Candidate**: Selected in Programming Hero's competitive Enterprise Java/JS Track.\n- **Daily DSA in C++**: Solves algorithmic problems with strict time and space complexity standards.`,
         links: [
-          { label: "View Honors & Credibility", action: () => document.getElementById("credibility")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "View Honors & Credibility",
+            action: () =>
+              document.getElementById("credibility")?.scrollIntoView({ behavior: "smooth" }),
+          },
         ],
       };
     }
 
     // Contact & Socials
-    if (q.includes("contact") || q.includes("email") || q.includes("phone") || q.includes("whatsapp") || q.includes("linkedin") || q.includes("github")) {
+    if (
+      q.includes("contact") ||
+      q.includes("email") ||
+      q.includes("phone") ||
+      q.includes("whatsapp") ||
+      q.includes("linkedin") ||
+      q.includes("github")
+    ) {
       return {
         text: `You can reach Farhadul Islam directly via:\n\n- **Email**: \`${profile.email}\`\n- **Phone/WhatsApp**: \`${profile.phone}\`\n- **LinkedIn**: [LinkedIn Profile](${profile.linkedin})\n- **GitHub**: [github.com/${profile.githubUser}](${profile.github})\n- **Location**: ${profile.location}`,
         links: [
@@ -140,9 +203,7 @@ export function AskFarhadAI() {
     if (q.includes("resume") || q.includes("cv")) {
       return {
         text: `Farhad's verified resume is available in both interactive and downloadable PDF formats. It includes detailed project breakdowns, academic metrics, technical skills, and recommendations.`,
-        links: [
-          { label: "View / Download Resume (Google Drive)", url: profile.resume },
-        ],
+        links: [{ label: "View / Download Resume (Google Drive)", url: profile.resume }],
       };
     }
 
@@ -151,7 +212,11 @@ export function AskFarhadAI() {
       return {
         text: `ধন্যবাদ আপনার বার্তার জন্য! আমি ফারহাদুলের এআই পোর্টফোলিও অ্যাসিস্ট্যান্ট।\n\nফারহাদুল ইসলাম **BAIUST**-এর কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (CSE) ডিপার্টমেন্টের ছাত্র এবং একজন দক্ষ **Frontend & Full-Stack Developer**।\n- টেক স্ট্যাক: React 19, Next.js 15, TypeScript, Node.js, C++ এবং PostgreSQL/MongoDB।\n- প্রজেক্ট: FixItNow, KeenKeeper, DriveFleet ইত্যাদি।\n- যোগাযোগ করতে সরাসরি কন্টাক্ট সেকশন অথবা WhatsApp ব্যবহার করতে পারেন!`,
         links: [
-          { label: "কন্টাক্ট সেকশনে যান", action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+          {
+            label: "কন্টাক্ট সেকশনে যান",
+            action: () =>
+              document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }),
+          },
           { label: "হোয়াটসঅ্যাপে চ্যাট করুন", url: profile.whatsapp },
         ],
       };
@@ -161,8 +226,14 @@ export function AskFarhadAI() {
     return {
       text: `Farhadul is a CSE student at BAIUST and a passionate Frontend & Full-Stack Developer specializing in **React 19, Next.js 15, TypeScript, and C++ problem solving**.\n\nHe has shipped 10+ projects including FixItNow and KeenKeeper, and took 6th place at SUST CSE Carnival 2026. What would you like to know more about?`,
       links: [
-        { label: "See Projects", action: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }) },
-        { label: "Contact Farhad", action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+        {
+          label: "See Projects",
+          action: () => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }),
+        },
+        {
+          label: "Contact Farhad",
+          action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }),
+        },
       ],
     };
   };

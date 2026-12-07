@@ -18,20 +18,20 @@ import fixitnow from "@/assets/fixitnow.png";
 
 export const profile = {
   name: "Md. Farhadul Islam",
-  shortName: "Farhadul",
+  shortName: "Farhad",
   initials: "FI",
   role: "Computer Science & Engineering Student",
-  subRole: "Frontend Developer // React & Next.js",
-  tagline: "Building digital experiences with code, creativity & technology.",
+  subRole: "Frontend & Full-Stack Developer · React & Next.js",
+  tagline:
+    "CSE undergraduate crafting dependable, accessible web interfaces and full-stack software.",
   intro:
-    "CSE undergraduate at BAIUST building modern, performant and accessible web products. I turn ideas into shipped interfaces — clean code, real deployments, measurable results.",
+    "Studying computer science at BAIUST while building real-world web applications. Focused on React, Next.js, and Node.js with a strong foundation in data structures and algorithmic problem solving.",
   photo: profileImg,
   location: "Comilla, Bangladesh",
   email: "mi0223937@gmail.com",
   phone: "+880 1945-321285",
   whatsapp: "https://wa.me/8801945321285",
-  resume:
-    "https://drive.google.com/file/d/1yXszuLE-KaRa-pYCgbIsyGJhnJt7N93s/view?usp=drive_link",
+  resume: "https://drive.google.com/file/d/1yXszuLE-KaRa-pYCgbIsyGJhnJt7N93s/view?usp=drive_link",
   resumeFile: "/Farhad_Resume.pdf",
   github: "https://github.com/Farhadmu",
   githubUser: "Farhadmu",
@@ -111,17 +111,52 @@ export const skillGroups: {
   category: string;
   icon: string;
   accent: "cyan" | "violet" | "lime" | "amber" | "pink";
-  skills: { name: string; level: Level; value: number; note: string; logo: string }[];
+  skills: {
+    name: string;
+    level: Level;
+    value?: number;
+    note: string;
+    logo: string;
+    usedIn?: string[];
+  }[];
 }[] = [
   {
-    category: "Programming Languages",
+    category: "Languages",
     icon: "terminal",
     accent: "pink",
     skills: [
-      { name: "JavaScript ES6+", level: "Advanced", value: 88, note: "Async, closures, modules, DOM mastery.", logo: "javascript" },
-      { name: "TypeScript", level: "Intermediate", value: 70, note: "Typed props, generics, safer refactors.", logo: "typescript" },
-      { name: "C++", level: "Intermediate", value: 72, note: "Competitive programming & STL.", logo: "cplusplus" },
-      { name: "C", level: "Intermediate", value: 65, note: "Memory, pointers, low-level fundamentals.", logo: "c" },
+      {
+        name: "JavaScript ES6+",
+        level: "Advanced",
+        value: 88,
+        note: "Async/await, closures, event delegation, DOM manipulation.",
+        logo: "javascript",
+        usedIn: ["FixItNow", "ArtHub", "DriveFleet", "Job Tracker"],
+      },
+      {
+        name: "TypeScript",
+        level: "Intermediate",
+        value: 75,
+        note: "Typed props, strict API interfaces, Zod schema validation.",
+        logo: "typescript",
+        usedIn: ["FixItNow", "Portfolio"],
+      },
+      {
+        name: "C++",
+        level: "Intermediate",
+        value: 72,
+        note: "Data structures, STL algorithms, competitive programming problem solving.",
+        logo: "cplusplus",
+        usedIn: ["SUST Hackathon", "DSA Practice"],
+      },
+      {
+        name: "C",
+        level: "Intermediate",
+        value: 65,
+        note: "Memory layout, pointers, core computer science systems foundations.",
+        logo: "c",
+        usedIn: ["BAIUST Academic Coursework"],
+      },
     ],
   },
   {
@@ -129,57 +164,186 @@ export const skillGroups: {
     icon: "layout",
     accent: "cyan",
     skills: [
-      { name: "React.js", level: "Advanced", value: 90, note: "Hooks, context, composition patterns.", logo: "react" },
-      { name: "Next.js", level: "Intermediate", value: 75, note: "App Router, server components, routing.", logo: "nextdotjs" },
-      { name: "Tailwind CSS", level: "Advanced", value: 92, note: "Design-token driven utility styling.", logo: "tailwindcss" },
-      { name: "HTML5 & CSS3", level: "Advanced", value: 94, note: "Semantics, grid, flex, animation.", logo: "html5" },
-      { name: "Framer Motion", level: "Intermediate", value: 74, note: "Layout, gesture and scroll animation.", logo: "framer" },
-      { name: "DaisyUI", level: "Intermediate", value: 70, note: "Themed component system on Tailwind.", logo: "daisyui" },
+      {
+        name: "React.js",
+        level: "Advanced",
+        value: 90,
+        note: "Component composition, custom hooks, context state management.",
+        logo: "react",
+        usedIn: ["FixItNow", "ArtHub", "DriveFleet", "SunCart"],
+      },
+      {
+        name: "Next.js (App Router)",
+        level: "Intermediate",
+        value: 78,
+        note: "Server & client components, dynamic routing, edge middleware.",
+        logo: "nextdotjs",
+        usedIn: ["FixItNow", "ArtHub", "KeenKeeper"],
+      },
+      {
+        name: "Tailwind CSS",
+        level: "Advanced",
+        value: 92,
+        note: "Design tokens, responsive layouts, accessible component styling.",
+        logo: "tailwindcss",
+        usedIn: ["FixItNow", "ArtHub", "DriveFleet", "DigiTools"],
+      },
+      {
+        name: "HTML5 & Semantic UI",
+        level: "Advanced",
+        value: 94,
+        note: "Clean document hierarchy, keyboard accessibility, ARIA labels.",
+        logo: "html5",
+        usedIn: ["GitHub Issues Tracker", "Job Tracker"],
+      },
+      {
+        name: "Framer Motion",
+        level: "Intermediate",
+        value: 74,
+        note: "Layout transitions, spring animations, scroll-driven reveals.",
+        logo: "framer",
+        usedIn: ["Portfolio", "ArtHub"],
+      },
     ],
   },
   {
-    category: "Backend",
+    category: "Backend & APIs",
     icon: "server",
     accent: "lime",
     skills: [
-      { name: "Node.js", level: "Intermediate", value: 72, note: "REST APIs, middleware, env config.", logo: "nodedotjs" },
-      { name: "Express.js", level: "Intermediate", value: 72, note: "Routing, controllers, error handling.", logo: "express" },
-      { name: "JWT Auth", level: "Intermediate", value: 70, note: "HTTPOnly cookies, protected routes.", logo: "jsonwebtokens" },
-      { name: "Stripe Checkout", level: "Intermediate", value: 66, note: "One-time & subscription payments.", logo: "stripe" },
+      {
+        name: "Node.js",
+        level: "Intermediate",
+        value: 72,
+        note: "RESTful architecture, asynchronous request pipelines, file handling.",
+        logo: "nodedotjs",
+        usedIn: ["ArtHub", "DriveFleet"],
+      },
+      {
+        name: "Express.js",
+        level: "Intermediate",
+        value: 72,
+        note: "Routing, custom middleware, CORS configuration, error boundaries.",
+        logo: "express",
+        usedIn: ["ArtHub", "DriveFleet"],
+      },
+      {
+        name: "JWT Authentication",
+        level: "Intermediate",
+        value: 70,
+        note: "HTTPOnly cookie storage, token verification, role-based route guards.",
+        logo: "jsonwebtokens",
+        usedIn: ["FixItNow", "ArtHub", "DriveFleet"],
+      },
+      {
+        name: "Stripe Checkout",
+        level: "Intermediate",
+        value: 68,
+        note: "Session creation, webhook verification, payment lifecycle handling.",
+        logo: "stripe",
+        usedIn: ["FixItNow", "ArtHub"],
+      },
     ],
   },
   {
-    category: "Database",
+    category: "Databases & Storage",
     icon: "database",
     accent: "violet",
     skills: [
-      { name: "MongoDB", level: "Intermediate", value: 76, note: "$regex search, $in filters, Atlas.", logo: "mongodb" },
-      { name: "Firebase", level: "Intermediate", value: 74, note: "Auth, Google OAuth, hosting.", logo: "firebase" },
-      { name: "PostgreSQL", level: "Learning", value: 45, note: "Relational modelling & SQL joins.", logo: "postgresql" },
+      {
+        name: "MongoDB Atlas",
+        level: "Intermediate",
+        value: 76,
+        note: "Document modeling, $regex search, aggregation, indexing.",
+        logo: "mongodb",
+        usedIn: ["ArtHub", "DriveFleet"],
+      },
+      {
+        name: "Firebase",
+        level: "Intermediate",
+        value: 74,
+        note: "Google OAuth, email/password authentication, client SDK.",
+        logo: "firebase",
+        usedIn: ["DriveFleet", "SunCart"],
+      },
+      {
+        name: "PostgreSQL",
+        level: "Learning",
+        value: 48,
+        note: "Relational table schemas, primary/foreign keys, SQL joins.",
+        logo: "postgresql",
+        usedIn: ["Bootcamp Level 2"],
+      },
     ],
   },
   {
-    category: "Tools & Technologies",
+    category: "Tools & Environment",
     icon: "wrench",
     accent: "amber",
     skills: [
-      { name: "Git & GitHub", level: "Advanced", value: 88, note: "Branching, PR flow, GitHub Pages.", logo: "github" },
-      { name: "VS Code", level: "Advanced", value: 92, note: "Extensions, debugging, snippets.", logo: "vscodium" },
-      { name: "Linux (Garuda)", level: "Intermediate", value: 74, note: "Daily driver, shell, tooling.", logo: "linux" },
-      { name: "Vercel & Netlify", level: "Intermediate", value: 80, note: "CI deploys, env vars, domains.", logo: "vercel" },
-      { name: "Figma", level: "Intermediate", value: 66, note: "Design handoff to pixel-accurate UI.", logo: "figma" },
-      { name: "TanStack Query", level: "Learning", value: 50, note: "Server-state caching & mutations.", logo: "reactquery" },
+      {
+        name: "Git & GitHub",
+        level: "Advanced",
+        value: 88,
+        note: "Branch workflows, atomic commits, pull requests, GitHub Pages.",
+        logo: "github",
+        usedIn: ["All Projects"],
+      },
+      {
+        name: "Linux (Garuda / Arch)",
+        level: "Intermediate",
+        value: 75,
+        note: "Daily driver development environment, bash commands, package management.",
+        logo: "linux",
+        usedIn: ["Daily Development"],
+      },
+      {
+        name: "Vercel, Render & Netlify",
+        level: "Intermediate",
+        value: 80,
+        note: "CI/CD deployments, environment variables, production DNS setup.",
+        logo: "vercel",
+        usedIn: ["FixItNow", "ArtHub", "KeenKeeper"],
+      },
+      {
+        name: "TanStack Query",
+        level: "Intermediate",
+        value: 65,
+        note: "Client-side server state caching, background refetching, mutations.",
+        logo: "reactquery",
+        usedIn: ["FixItNow"],
+      },
     ],
   },
   {
-    category: "Core CS",
+    category: "Core Computer Science",
     icon: "cpu",
     accent: "cyan",
     skills: [
-      { name: "Data Structures", level: "Intermediate", value: 70, note: "Arrays, trees, graphs, hashing.", logo: "leetcode" },
-      { name: "Algorithms", level: "Intermediate", value: 68, note: "Greedy, DP, graph traversal.", logo: "codeforces" },
-      { name: "OOP", level: "Intermediate", value: 75, note: "Encapsulation, inheritance, design.", logo: "cplusplus" },
-      { name: "System Design", level: "Learning", value: 45, note: "Scalability, caching, architecture.", logo: "apachekafka" },
+      {
+        name: "Data Structures",
+        level: "Intermediate",
+        value: 70,
+        note: "Arrays, linked lists, stacks, queues, binary trees, hash tables.",
+        logo: "leetcode",
+        usedIn: ["BAIUST CSE", "Competitive Programming"],
+      },
+      {
+        name: "Algorithms",
+        level: "Intermediate",
+        value: 68,
+        note: "Sorting, two-pointer, binary search, BFS/DFS, basic greedy.",
+        logo: "codeforces",
+        usedIn: ["SUST Hackathon", "C++ DSA Practice"],
+      },
+      {
+        name: "Object-Oriented Programming",
+        level: "Intermediate",
+        value: 75,
+        note: "Encapsulation, inheritance, polymorphism, modular class architecture.",
+        logo: "cplusplus",
+        usedIn: ["Academic Coursework"],
+      },
     ],
   },
 ];
@@ -199,32 +363,61 @@ export type Project = {
   github?: string;
   github2?: { label: string; url: string };
   featured?: boolean;
+  // Deep Case Study additions
+  targetUsers?: string;
+  myRole?: string;
+  architectureDetails?: string;
+  tradeoffs?: string;
+  learnings?: string;
+  verifiedOutcomes?: string[];
 };
 
 export const projects: Project[] = [
   {
     slug: "fixitnow",
     title: "FixItNow",
-    tagline: "Home Service Marketplace",
+    tagline: "Home Service Marketplace & Technician Management",
     category: "Full Stack",
     description:
-      "A full-stack home service marketplace connecting customers with vetted technicians — browse services, book a time slot, pay via Stripe and track every job start to finish across customer, technician and admin dashboards.",
+      "A full-stack marketplace connecting homeowners with vetted technicians for on-demand domestic repairs. Features multi-role dashboards (Customer, Technician, Admin), an end-to-end booking lifecycle stepper, and Stripe checkout.",
     image: fixitnow,
-    tech: ["Next.js 14", "TypeScript", "Tailwind", "Stripe", "TanStack Query"],
+    tech: ["Next.js 14", "TypeScript", "Tailwind CSS", "Stripe", "TanStack Query"],
     stack: [
-      "Next.js 14 (App Router)", "TypeScript", "Tailwind CSS", "React Hook Form",
-      "Zod", "TanStack Query", "React Context (Auth)", "Next.js Middleware",
-      "Stripe Checkout", "Recharts", "sonner",
+      "Next.js 14 (App Router)",
+      "TypeScript",
+      "Tailwind CSS",
+      "React Hook Form",
+      "Zod",
+      "TanStack Query",
+      "Next.js Middleware",
+      "Stripe Checkout",
+      "Recharts",
+      "sonner",
     ],
+    targetUsers:
+      "Homeowners needing reliable on-demand repairs and local technicians looking to manage bookings and track earnings.",
+    myRole:
+      "Sole Full-Stack Developer: Designed the schema and route protection, implemented the booking state machine, built the role-based dashboards, and integrated Stripe Checkout.",
+    architectureDetails:
+      "Architected using Next.js 14 App Router. Server-side Edge Middleware inspects HTTPOnly session cookies before rendering protected routes (/dashboard/customer, /dashboard/technician, /dashboard/admin). TanStack Query manages client data caching and optimistic invalidations.",
+    tradeoffs:
+      "Chose HTTPOnly cookies over localStorage so Next.js Middleware could authenticate requests on the server before client hydration, completely preventing unauthenticated layout flashes.",
     features: [
-      "Role-based dashboards — dedicated Customer, Technician and Admin flows with JWT + middleware route protection",
-      "Booking flow — service + date/time + address, with a visual status stepper (Requested → Accepted → Paid → In Progress → Completed)",
-      "Stripe Checkout payments — full redirect flow with dedicated success/cancel pages and a payment history table",
-      "Technician tools — weekly calendar-grid availability scheduler, services CRUD and an earnings-trend chart",
-      "Admin tools — platform stats, bookings-by-status chart, user management with ban/unban, and category CRUD",
+      "Role-based dashboards — dedicated flows for Customer, Technician, and Admin with middleware guards",
+      "Booking lifecycle stepper — deterministic states: Requested → Accepted → Paid → In Progress → Completed",
+      "Stripe Checkout integration — secure checkout sessions with success/cancel redirect handling",
+      "Technician management — calendar availability scheduler, service listing CRUD, and earnings visualization",
+      "Admin platform controls — user management (ban/unban), platform stats, and category CRUD",
     ],
     challenges:
-      "Storing the JWT in a cookie so both client components and Next.js middleware could read it for role-based route protection, and driving the booking-status stepper and action buttons off a single state machine shared across all three roles.",
+      "Synchronizing the 5-step booking state machine across 3 distinct user roles while keeping the UI responsive. Solved by defining a shared status enum contract and pairing it with optimistic updates in TanStack Query.",
+    learnings:
+      "Deepened practical understanding of Next.js App Router server components versus client boundaries and webhook idempotency. Next step: Add WebSocket notifications for instant real-time status changes.",
+    verifiedOutcomes: [
+      "Live deployment on Render with working authentication and demo flows",
+      "Functional multi-role routing and Stripe payment sandbox testing",
+      "Zero layout-flash protected route redirection via Edge Middleware",
+    ],
     live: "https://fixitnow-frontend-wki2.onrender.com/",
     github: "https://github.com/Farhadmu/fixitnow-frontend",
     featured: true,
@@ -232,25 +425,47 @@ export const projects: Project[] = [
   {
     slug: "arthub",
     title: "ArtHub",
-    tagline: "Online Art Marketplace",
+    tagline: "Online Art Marketplace with Role-Based Portals",
     category: "Full Stack",
     description:
-      "A full-stack digital platform connecting art lovers and collectors with talented artists. Browse, discover and purchase original artworks with Stripe payments, role-based dashboards, analytics and purchase-gated engagement.",
+      "A digital platform where independent visual artists showcase portfolios and collectors buy original artworks. Features multi-parameter artwork discovery, Stripe checkout, purchase-gated collector reviews, and responsive analytics.",
     image: arthub,
-    tech: ["Next.js 14", "React", "Tailwind", "Stripe", "MongoDB"],
+    tech: ["Next.js 14", "React", "Node.js", "Express", "MongoDB", "Stripe"],
     stack: [
-      "Next.js 14", "React", "Tailwind CSS", "Framer Motion", "Axios", "Recharts",
-      "react-hot-toast", "Swiper", "imgBB API", "Stripe Checkout", "JWT + Google OAuth",
-      "MongoDB", "Express.js", "Node.js",
+      "Next.js 14",
+      "React",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "MongoDB Atlas",
+      "Stripe Checkout",
+      "imgBB API",
+      "Recharts",
+      "JWT + Google OAuth",
     ],
+    targetUsers:
+      "Independent visual artists looking for an accessible online storefront and art collectors wanting verified original works.",
+    myRole:
+      "Full-Stack Developer: Built the complete client UI, Express REST endpoints, MongoDB document schemas, authentication flow, and Stripe checkout pipelines.",
+    architectureDetails:
+      "Decoupled client-server architecture: Next.js frontend deployed on Vercel communicating with an Express/Node.js API connected to MongoDB Atlas. JWT sessions handle authentication with role differentiation.",
+    tradeoffs:
+      "Offloaded media storage to the imgBB API with backend key proxying rather than storing binary buffers in MongoDB, keeping document sizes lean and queries fast.",
     features: [
-      "Auth & Roles — Email/password + Google OAuth, JWT sessions, 3 roles with dedicated dashboards",
-      "Artwork Discovery — hero carousel, featured artworks, top artists, search/filter/sort/pagination",
-      "Stripe Payments — one-time purchases plus Free / Pro / Premium subscription tiers",
-      "Dashboards — user gallery, artist CRUD with imgBB upload, admin analytics charts",
+      "Artwork discovery — multi-criteria filtering by medium, price, category, and artist with search and sort",
+      "Role-based portals — User gallery, Artist management with image uploads, and Admin analytics charts",
+      "Stripe checkout — direct artwork purchasing and tier-based artist subscriptions",
+      "Purchase-gated reviews — only verified buyers can leave authenticated comments on artworks",
     ],
     challenges:
-      "Role-based access control across three dashboards, Stripe subscription tiers, purchase-gated comments and responsive Recharts analytics.",
+      "Handling compound MongoDB queries efficiently when users combine text search, category filters, and price ranges simultaneously. Solved by writing indexed $and pipelines in Express.",
+    learnings:
+      "Learned document indexing best practices in MongoDB and handling third-party image upload pipelines cleanly.",
+    verifiedOutcomes: [
+      "Live frontend on Vercel with responsive desktop and mobile layouts",
+      "Active Express backend with MongoDB Atlas database",
+      "Public GitHub repositories for both client and server codebases",
+    ],
     live: "https://arthub-client-olive.vercel.app/",
     github: "https://github.com/Farhadmu/Arthub-client",
     github2: { label: "Backend", url: "https://github.com/Farhadmu/Arthub-server" },
@@ -259,24 +474,46 @@ export const projects: Project[] = [
   {
     slug: "drivefleet",
     title: "DriveFleet",
-    tagline: "Premium Car Rental Platform",
+    tagline: "Car Rental Platform with Real-Time Booking Logic",
     category: "Full Stack",
     description:
-      "A full-stack car rental platform with Firebase + JWT auth, smart booking, full CRUD car listings and MongoDB-powered search & filter — wrapped in a sleek dark UI.",
+      "A full-stack car rental web application with Firebase + JWT authentication, smart booking date calculation, car listing CRUD backed by MongoDB, and intuitive search.",
     image: drivefleet,
-    tech: ["React 18", "Node.js", "Express", "MongoDB"],
+    tech: ["React 18", "Node.js", "Express", "MongoDB Atlas", "Firebase Auth"],
     stack: [
-      "React 18", "React Router v6", "Tailwind CSS", "Firebase Auth", "Axios",
-      "React Hot Toast", "SweetAlert2", "Node.js", "Express.js", "MongoDB Atlas",
-      "JWT + Cookies", "CORS",
+      "React 18",
+      "React Router v6",
+      "Tailwind CSS",
+      "Firebase Auth",
+      "Node.js",
+      "Express.js",
+      "MongoDB Atlas",
+      "JWT in HTTPOnly Cookies",
     ],
+    targetUsers:
+      "Travelers and commuters seeking vehicle rentals with transparent daily pricing and verified availability.",
+    myRole:
+      "Full-Stack Developer: Implemented car listing CRUD, reservation validation, MongoDB query filters, and hybrid Firebase-JWT auth.",
+    architectureDetails:
+      "Hybrid authentication architecture: Firebase SDK handles client-side OAuth (Google and email), while custom backend middleware signs and verifies JWT tokens to protect Express REST routes.",
+    tradeoffs:
+      "Used MongoDB $regex and $in operators for flexible client search instead of complex external search clusters, keeping infrastructure overhead minimal for the initial deployment.",
     features: [
-      "Secure auth — Firebase email/password & Google OAuth, JWT in HTTPOnly cookies",
-      "Full car listing CRUD backed by MongoDB with confirmation modals",
-      "Smart booking with driver preference, notes, history and cancellation",
-      "Search & filter using MongoDB $regex and $in operators",
+      "Hybrid authentication — Firebase OAuth coupled with secure server-side JWT verification",
+      "Listing management — authenticated vehicle addition, modification, and deletion with safety dialogs",
+      "Reservation calculation — dynamic price computation based on rental duration and driver preference",
+      "Vehicle search — real-time filter by model, seating capacity, price range, and transmission",
+    ],
+    challenges:
+      "Preventing booking overlaps for the same vehicle across conflicting date ranges. Solved by comparing requested date intervals against existing reservations prior to write operations.",
+    learnings:
+      "Gained practical experience with date math in database queries and secure cookie configuration across development and production domains.",
+    verifiedOutcomes: [
+      "Live deployment on Vercel connected to MongoDB Atlas",
+      "End-to-end car booking and catalog management verified",
     ],
     live: "https://drivefleet-client-kappa.vercel.app/",
+    github: "https://github.com/Farhadmu/DriveFleet-client",
   },
   {
     slug: "keenkeeper",
@@ -303,8 +540,15 @@ export const projects: Project[] = [
     image: suncart,
     tech: ["React 18", "Tailwind", "DaisyUI", "Firebase"],
     stack: [
-      "React 18", "Vite 5", "react-router-dom v6", "Tailwind CSS 3", "DaisyUI 4",
-      "Firebase 10", "Swiper 11", "react-hot-toast", "animate.css",
+      "React 18",
+      "Vite 5",
+      "react-router-dom v6",
+      "Tailwind CSS 3",
+      "DaisyUI 4",
+      "Firebase 10",
+      "Swiper 11",
+      "react-hot-toast",
+      "animate.css",
     ],
     features: [
       "16 curated summer products across 9 categories",
@@ -373,8 +617,7 @@ export const experience = [
     extra:
       'Built "Super Agent Liquidity Risk Intelligence" — an AI-driven platform for analyzing and monitoring liquidity risk, developed and deployed inside the 24-hour window.',
     live: "https://super-agent-liquidity-risk-intelligence-mdrk.onrender.com",
-    github:
-      "https://github.com/Farhadmu/Super-Agent-Liquidity-Risk-Intelligence-platform",
+    github: "https://github.com/Farhadmu/Super-Agent-Liquidity-Risk-Intelligence-platform",
   },
   {
     title: "Front-End AI Engineering Intern",
@@ -489,10 +732,11 @@ export const languageBars = [
 export const navSections = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "education", label: "Education" },
+  { id: "skills", label: "Skills" },
   { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "github", label: "GitHub" },
   { id: "contact", label: "Contact" },
 ];
 

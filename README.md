@@ -22,22 +22,21 @@ Personal portfolio website of **Md. Farhadul Islam**, a Computer Science & Engin
 - **SEO-ready** — Open Graph image, Twitter cards, canonical URL, and full favicon set.
 - Fully responsive, dark-themed, accessible design system built on Tailwind CSS.
 
-
 ---
 
 ## 🛠 Tech Stack
 
-| Layer          | Technology                                                                     |
-| -------------- | ------------------------------------------------------------------------------- |
-| Framework      | [TanStack Start](https://tanstack.com/start) (React, SSR, file-based routing)  |
-| Language       | TypeScript                                                                     |
+| Layer          | Technology                                                                    |
+| -------------- | ----------------------------------------------------------------------------- |
+| Framework      | [TanStack Start](https://tanstack.com/start) (React, SSR, file-based routing) |
+| Language       | TypeScript                                                                    |
 | Styling        | Tailwind CSS + shadcn/ui components                                           |
 | 3D / Animation | React Three Fiber, @react-three/drei, Motion (Framer Motion)                  |
-| Data fetching  | TanStack Query                                                                 |
-| Forms          | Formspree                                                                      |
-| Analytics      | Vercel Analytics                                                               |
-| Icons          | lucide-react                                                                   |
-| Build tool     | Vite + Nitro                                                                   |
+| Data fetching  | TanStack Query                                                                |
+| Forms          | Formspree                                                                     |
+| Analytics      | Vercel Analytics                                                              |
+| Icons          | lucide-react                                                                  |
+| Build tool     | Vite + Nitro                                                                  |
 
 All page content — profile info, skills, projects, education, experience, testimonials, certificates — lives in a single typed data file: [`src/data/portfolio.ts`](./src/data/portfolio.ts). Update that file to update the site; no component code needs to change for content edits.
 
@@ -83,10 +82,10 @@ npm run build
 
 A few values in [`src/data/portfolio.ts`](./src/data/portfolio.ts) need to be filled in before the site is fully live:
 
-| Field                  | Purpose                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------|
-| `profile.formspreeId`   | Contact form delivery — sign up free at [formspree.io](https://formspree.io) and paste your form ID. Until set, the form falls back to opening the visitor's email app. |
-| `profile.siteUrl`       | Your deployed URL — used for canonical link, Open Graph and Twitter card meta tags.                                        |
+| Field                 | Purpose                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile.formspreeId` | Contact form delivery — sign up free at [formspree.io](https://formspree.io) and paste your form ID. Until set, the form falls back to opening the visitor's email app. |
+| `profile.siteUrl`     | Your deployed URL — used for canonical link, Open Graph and Twitter card meta tags.                                                                                     |
 
 ---
 

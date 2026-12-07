@@ -32,7 +32,9 @@ export function Footer() {
       <div className="mx-auto mb-10 w-full max-w-6xl">
         <div className="panel flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
-            <p className="text-sm font-semibold text-foreground">Get new posts &amp; project updates</p>
+            <p className="text-sm font-semibold text-foreground">
+              Get new posts &amp; project updates
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               A note whenever I ship something new or publish on the blog. No spam.
             </p>

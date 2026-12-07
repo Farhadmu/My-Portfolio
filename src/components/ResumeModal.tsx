@@ -34,31 +34,49 @@ export function AcademicResultsSpotlight() {
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-border/60 bg-background/80 p-3">
-          <span className="mono text-[10px] font-bold text-primary uppercase">Undergraduate B.Sc. in CSE</span>
+          <span className="mono text-[10px] font-bold text-primary uppercase">
+            Undergraduate B.Sc. in CSE
+          </span>
           <h4 className="text-sm font-bold text-foreground mt-0.5">BAIUST (2026 — Present)</h4>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            Active computer science curriculum: Data Structures &amp; Algorithms, Object-Oriented Design, and Software Architecture.
+            Active computer science curriculum: Data Structures &amp; Algorithms, Object-Oriented
+            Design, and Software Architecture.
           </p>
         </div>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-          <span className="mono text-[10px] font-bold text-amber-400 uppercase">National Hackathon Distinction</span>
-          <h4 className="text-sm font-bold text-foreground mt-0.5">6th Place · SUST CSE Carnival '26</h4>
+          <span className="mono text-[10px] font-bold text-amber-400 uppercase">
+            National Hackathon Distinction
+          </span>
+          <h4 className="text-sm font-bold text-foreground mt-0.5">
+            6th Place · SUST CSE Carnival '26
+          </h4>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            Advanced through prelims (700+ teams) into the final top 15 and earned 6th place nationwide in competitive software engineering.
+            Advanced through prelims (700+ teams) into the final top 15 and earned 6th place
+            nationwide in competitive software engineering.
           </p>
         </div>
         <div className="rounded-xl border border-border/60 bg-background/80 p-3">
-          <span className="mono text-[10px] font-bold text-cyan-400 uppercase">Higher Secondary Certificate (HSC)</span>
-          <h4 className="text-sm font-bold text-foreground mt-0.5">Ispahani Public School and College</h4>
+          <span className="mono text-[10px] font-bold text-cyan-400 uppercase">
+            Higher Secondary Certificate (HSC)
+          </span>
+          <h4 className="text-sm font-bold text-foreground mt-0.5">
+            Ispahani Public School and College
+          </h4>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            Science Group — strong analytical foundation in Mathematics, Physics, and problem-solving fundamentals.
+            Science Group — strong analytical foundation in Mathematics, Physics, and
+            problem-solving fundamentals.
           </p>
         </div>
         <div className="rounded-xl border border-border/60 bg-background/80 p-3">
-          <span className="mono text-[10px] font-bold text-emerald-400 uppercase">Secondary School Certificate (SSC)</span>
-          <h4 className="text-sm font-bold text-foreground mt-0.5">Comilla Cantonment Boys High School</h4>
+          <span className="mono text-[10px] font-bold text-emerald-400 uppercase">
+            Secondary School Certificate (SSC)
+          </span>
+          <h4 className="text-sm font-bold text-foreground mt-0.5">
+            Comilla Cantonment Boys High School
+          </h4>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            Science Group — disciplined academic environment with consistent performance in science and mathematics.
+            Science Group — disciplined academic environment with consistent performance in science
+            and mathematics.
           </p>
         </div>
       </div>
@@ -329,7 +347,10 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 {/* Quick Metrics Bar */}
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 pt-4 border-t border-border/40">
                   {stats.map((s, idx) => (
-                    <div key={`${s.label}-${idx}`} className="rounded-lg bg-secondary/40 p-2 text-center">
+                    <div
+                      key={`${s.label}-${idx}`}
+                      className="rounded-lg bg-secondary/40 p-2 text-center"
+                    >
                       <p className="text-base font-extrabold text-foreground">{s.value}</p>
                       <p className="mono text-[10px] uppercase text-muted-foreground">{s.label}</p>
                     </div>
@@ -339,7 +360,6 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
 
               {/* Verified Academic Standing & Results Spotlight */}
               <AcademicResultsSpotlight />
-
 
               {/* Education */}
               <div>
@@ -354,7 +374,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <h4 className="text-sm font-bold text-foreground">{edu.degree}</h4>
-                        <span className="mono text-xs font-semibold text-primary">{edu.period}</span>
+                        <span className="mono text-xs font-semibold text-primary">
+                          {edu.period}
+                        </span>
                       </div>
                       <p className="text-xs font-medium text-muted-foreground mt-0.5">
                         {edu.school} · {edu.score}
@@ -466,7 +488,8 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                       6th Position — SUST CSE Carnival '26
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-1">
-                      Nationwide competitive programming and software engineering hackathon at Shahjalal University of Science & Technology.
+                      Nationwide competitive programming and software engineering hackathon at
+                      Shahjalal University of Science & Technology.
                     </p>
                   </div>
                   <div className="rounded-xl border border-primary/30 bg-primary/10 p-3">
@@ -474,7 +497,8 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                       Top 300 Selection — Enterprise Java/JS Track
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-1">
-                      Rigorous selection program by Programming Hero focusing on clean software development and data structures.
+                      Rigorous selection program by Programming Hero focusing on clean software
+                      development and data structures.
                     </p>
                   </div>
                 </div>

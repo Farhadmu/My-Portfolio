@@ -1,85 +1,79 @@
-import { useDynamicServices } from "@/hooks/usePortfolioData";
 import { Section, SectionHeading } from "./Section";
-import { TiltCard } from "./TiltCard";
-import { Icon } from "./Icon";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { Reveal } from "./Reveal";
+import { Code2, Layout, Server, Sparkles, ArrowRight } from "lucide-react";
 
-// Deliverable badges per category
-const deliverablesMap: Record<string, string[]> = {
-  "Web Development": ["Full-Stack Architecture", "Next.js 15 & React 19", "Clean REST / tRPC APIs", "Docker Deployment"],
-  "Frontend Development": ["Low-Latency Rendering", "60fps Micro-interactions", "Accessible Semantic UI", "Responsive Design"],
-  "Backend Development": ["Scalable API Contracts", "PostgreSQL / MongoDB Models", "JWT & Session Security", "Redis In-Memory Caching"],
-  "Software Development": ["Strict TypeScript Typing", "Decoupled Clean Architecture", "Comprehensive Unit Tests", "Maintainable Codebase"],
-  "UI/UX Implementation": ["Pixel-Accurate Figma Code", "Tailwind Design Systems", "Zero Layout Shifts", "Fluid Mobile Experience"],
-  "Problem Solving": ["Algorithmic Optimization", "Low Latency & High Throughput", "Memory Profiling", "System Bottleneck Fixes"],
-};
+const capabilities = [
+  {
+    icon: Layout,
+    title: "Responsive Frontend Engineering",
+    description:
+      "Modern React and Next.js interfaces built with clean component composition, Tailwind CSS, accessible semantic markup, and fluid responsive design across all devices.",
+    tags: ["React", "Next.js", "Tailwind CSS", "TypeScript"],
+  },
+  {
+    icon: Server,
+    title: "Full-Stack Web Applications",
+    description:
+      "End-to-end applications connecting frontend state with Express/Node.js REST APIs, MongoDB or Firebase persistence, JWT session cookies, and third-party payment gateways like Stripe.",
+    tags: ["Node.js", "Express", "MongoDB", "Stripe Checkout"],
+  },
+  {
+    icon: Code2,
+    title: "Code Quality & Performance Tuning",
+    description:
+      "Refactoring messy codebases into typed, maintainable architectures. Improving load times, optimizing client re-renders, and eliminating layout shifts.",
+    tags: ["Clean Code", "Zod Validation", "Refactoring", "Git Workflows"],
+  },
+];
 
 export function Services() {
-  const { services } = useDynamicServices();
-
   return (
     <Section id="services">
       <SectionHeading
-        eyebrow="ENGINEERING SOLUTIONS & VALUE"
-        title="Software Engineering Capabilities"
-        desc="From robust backend APIs and high-concurrency architectures to pixel-precise, low-latency web interfaces."
+        number="07"
+        eyebrow="Collaboration & Capabilities"
+        title="What I can contribute to a team or project."
+        desc="Honest, grounded technical capabilities I bring to software teams, internships, and freelance engineering collaborations."
       />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((s, i) => {
-          const deliverables = deliverablesMap[s.title] || [
-            "Production-Grade Quality",
-            "Clean Architecture",
-            "Continuous Support",
-            "Strict SLAs",
-          ];
-
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {capabilities.map((c, i) => {
+          const I = c.icon;
+          const styles = [
+            "border-cyan/30 hover:border-cyan/75 hover:shadow-[0_18px_40px_-15px_rgba(34,211,238,0.25)] [&_span.icon-box]:bg-cyan/15 [&_span.icon-box]:border-cyan/35 [&_span.icon-box]:text-cyan",
+            "border-violet/30 hover:border-violet/75 hover:shadow-[0_18px_40px_-15px_rgba(167,139,250,0.25)] [&_span.icon-box]:bg-violet/15 [&_span.icon-box]:border-violet/35 [&_span.icon-box]:text-violet",
+            "border-lime/30 hover:border-lime/75 hover:shadow-[0_18px_40px_-15px_rgba(74,222,128,0.25)] [&_span.icon-box]:bg-lime/15 [&_span.icon-box]:border-lime/35 [&_span.icon-box]:text-lime",
+          ][i % 3];
           return (
-            <TiltCard key={s.title} max={4} className="h-full">
-              <article className="panel group flex h-full flex-col justify-between rounded-lg border-2 border-slate-900 bg-white p-6 shadow-[3px_3px_0px_#0f172a] transition-all hover:-translate-y-1 hover:shadow-[5px_5px_0px_#0f172a]">
+            <Reveal key={c.title} delay={i * 0.06}>
+              <div
+                className={`flex h-full flex-col justify-between rounded-3xl border bg-card/75 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:bg-card/95 ${styles}`}
+              >
                 <div>
-                  {/* Top Row: Icon & Index */}
-                  <div className="mb-4 flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-lg border-2 border-slate-900 bg-amber-100 text-slate-900 shadow-[2px_2px_0px_#0f172a]">
-                      <Icon name={s.icon} className="size-5" />
-                    </span>
-                    <span className="font-mono text-xs font-bold text-slate-500">
-                      0{i + 1}
-                    </span>
-                  </div>
+                  <span className="icon-box grid size-11 place-items-center rounded-xl border mb-4">
+                    <I className="size-5" />
+                  </span>
 
-                  <h3 className="text-base font-extrabold text-slate-900 group-hover:text-primary transition-colors">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600 font-medium">
-                    {s.body}
+                  <h3 className="text-base font-bold text-foreground">{c.title}</h3>
+                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {c.description}
                   </p>
+                </div>
 
-                  {/* Deliverables Checklist */}
-                  <div className="mt-4 space-y-1.5 border-t border-dashed border-slate-300 pt-3">
-                    <p className="font-mono text-[10px] uppercase tracking-wider font-bold text-slate-800">
-                      Deliverables &amp; Focus
-                    </p>
-                    {deliverables.map((d) => (
-                      <div key={d} className="flex items-center gap-2 text-[11px] text-slate-700 font-semibold">
-                        <CheckCircle2 className="size-3 text-emerald-700 shrink-0" />
-                        <span>{d}</span>
-                      </div>
+                <div className="mt-5 border-t border-border/40 pt-3">
+                  <div className="flex flex-wrap gap-1">
+                    {c.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="mono rounded bg-secondary/50 px-2 py-0.5 text-[10px] text-muted-foreground"
+                      >
+                        {t}
+                      </span>
                     ))}
                   </div>
                 </div>
-
-                {/* Bottom Action Link */}
-                <div className="mt-5 border-t-2 border-slate-900 pt-3">
-                  <a
-                    href="#contact"
-                    className="font-mono inline-flex items-center gap-1.5 text-xs font-bold text-primary transition-all hover:translate-x-1"
-                  >
-                    Discuss project or hire <ArrowRight className="size-3" />
-                  </a>
-                </div>
-              </article>
-            </TiltCard>
+              </div>
+            </Reveal>
           );
         })}
       </div>
