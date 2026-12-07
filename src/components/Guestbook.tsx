@@ -10,7 +10,11 @@ import {
   Quote,
   ShieldCheck,
 } from "lucide-react";
-import { getGuestbookEntries, addGuestbookEntry, type GuestbookEntry } from "@/lib/supabase";
+import {
+  getGuestbookEntries,
+  addGuestbookEntry,
+  type GuestbookEntry,
+} from "@/lib/supabase";
 import { Section, SectionHeading } from "./Section";
 import { Reveal } from "./Reveal";
 import { sound } from "@/lib/sound";
@@ -69,10 +73,9 @@ export function Guestbook() {
   return (
     <Section id="guestbook">
       <SectionHeading
-        number="08"
-        eyebrow="Community & Guestbook"
-        title="Visitor & peer guestbook."
-        desc="A public wall of messages, feedback, and greetings from mentors, fellow students, and visitors."
+        eyebrow="COMMUNITY & ENDORSEMENTS"
+        title="Visitor & Recruiter Guestbook"
+        desc="A public wall of messages, endorsements, and well-wishes from mentors, colleagues, recruiters, and fellow engineers."
       />
 
       {/* Header Action Bar */}
@@ -125,10 +128,7 @@ export function Guestbook() {
                           {item.name}
                         </h4>
                         {item.verified && (
-                          <BadgeCheck
-                            className="size-3.5 text-primary shrink-0"
-                            title="Verified Collaborator"
-                          />
+                          <BadgeCheck className="size-3.5 text-primary shrink-0" title="Verified Collaborator" />
                         )}
                       </div>
                       <p className="text-[11px] text-muted-foreground font-medium line-clamp-1">
@@ -136,7 +136,9 @@ export function Guestbook() {
                       </p>
                     </div>
                   </div>
-                  <span className="mono text-[10px] text-muted-foreground">{item.createdAt}</span>
+                  <span className="mono text-[10px] text-muted-foreground">
+                    {item.createdAt}
+                  </span>
                 </div>
 
                 {/* Message Body */}
@@ -228,9 +230,7 @@ export function Guestbook() {
                       type="button"
                       onClick={() => setSelectedColor(c)}
                       className={`size-6 rounded-full transition-transform ${
-                        selectedColor === c
-                          ? "ring-2 ring-primary ring-offset-2 ring-offset-card scale-110"
-                          : ""
+                        selectedColor === c ? "ring-2 ring-primary ring-offset-2 ring-offset-card scale-110" : ""
                       }`}
                       style={{ backgroundColor: c }}
                     />

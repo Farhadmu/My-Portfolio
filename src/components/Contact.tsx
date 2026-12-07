@@ -1,15 +1,5 @@
 import { useState, type FormEvent } from "react";
-import {
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  Check,
-  Copy,
-  Loader2,
-  Sparkles,
-  MessageSquare,
-} from "lucide-react";
+import { Mail, MapPin, Phone, Send, Check, Copy, Loader2, AlertCircle, Sparkles, MessageSquare, Terminal } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { Section, SectionHeading } from "./Section";
 import { Reveal } from "./Reveal";
@@ -18,19 +8,18 @@ import { GithubIcon, LinkedinIcon, FacebookIcon, WhatsappIcon } from "./BrandIco
 import { track } from "./analytics";
 import { sendDirectMessage } from "@/lib/supabase";
 import { toast } from "sonner";
-import { sound } from "@/lib/sound";
 
 const socials = [
   { href: profile.github, label: "GitHub", Icon: GithubIcon },
   { href: profile.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-  { href: profile.whatsapp, label: "WhatsApp", Icon: WhatsappIcon },
   { href: profile.facebook, label: "Facebook", Icon: FacebookIcon },
+  { href: profile.whatsapp, label: "WhatsApp", Icon: WhatsappIcon },
 ];
 
-const topicPills = [
-  "Internship / Junior SWE Role",
-  "Web Project Collaboration",
-  "Hackathon & Problem Solving",
+const intentPills = [
+  "Software Engineering Role",
+  "Full-Stack Contract",
+  "Architecture Review",
   "General Inquiry",
 ];
 
@@ -39,18 +28,24 @@ const FORMSPREE_READY = profile.formspreeId && profile.formspreeId !== "YOUR_FOR
 export function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [copied, setCopied] = useState<string | null>(null);
-  const [selectedTopic, setSelectedTopic] = useState<string>("Internship / Junior SWE Role");
+  const [selectedIntent, setSelectedIntent] = useState<string>("Software Engineering Role");
   const [message, setMessage] = useState<string>("");
 
   const copy = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      sound.click();
       setCopied(key);
-      toast.success(`Copied ${key} to clipboard!`);
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000);
     } catch {
       // clipboard API unavailable
+    }
+  };
+
+  const handleIntentClick = (intent: string) => {
+    setSelectedIntent(intent);
+    if (!message || intentPills.some((p) => message.startsWith(`[${p}]`))) {
+      const cleanMsg = message.replace(/^\[.*?\]\s*/, "");
+      setMessage(`[${intent}] ${cleanMsg}`);
     }
   };
 
@@ -67,20 +62,18 @@ export function Contact() {
     const brief = message.trim();
 
     if (!senderEmail || !brief) {
-      toast.error("Please provide both your email address and message.");
+      toast.error("Please provide both your email and a message brief.");
       return;
     }
 
     setStatus("sending");
-    sound.click();
-
     try {
-      // 1. Save directly into message storage (works local + remote)
+      // 1. Save directly into Farhad's dashboard
       await sendDirectMessage({
         name: senderName,
         email: senderEmail,
         message: brief,
-        topic: selectedTopic,
+        topic: selectedIntent,
       });
 
       // 2. Dispatch to Formspree if configured
@@ -92,91 +85,99 @@ export function Contact() {
             body: fd,
           });
         } catch (err) {
-          console.warn("Formspree notification notice:", err);
+          console.warn("Formspree forward error:", err);
         }
       }
 
       setStatus("sent");
-      sound.success();
-      track("contact_form_submit", { method: "direct" });
-      toast.success("Thank you! Your message has been sent directly to Farhad.");
+      track("contact_form_submit", { method: "dashboard_direct" });
+      toast.success("Message dispatched! Delivered directly to Farhad's dashboard.");
       form.reset();
       setMessage("");
     } catch (err) {
       console.error(err);
       setStatus("error");
-      toast.error("Could not send message. Please reach out directly via email.");
+      toast.error("Could not transmit message. Please try again.");
     } finally {
-      setTimeout(() => setStatus("idle"), 4000);
+      setTimeout(() => setStatus("idle"), 4500);
     }
   };
 
   return (
-    <Section id="contact">
+    <Section id="contact" className="overflow-hidden">
+      {/* Ambient background glow */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          className="absolute left-1/2 top-1/3 size-[560px] -translate-x-1/2 rounded-full opacity-20 blur-[140px]"
+          style={{ background: "var(--gradient-brand)" }}
+        />
+        <div className="absolute inset-0 grid-bg opacity-30" />
+      </div>
+
       <SectionHeading
-        number="09"
-        eyebrow="Direct Connection"
-        title="Let's connect & collaborate."
-        desc="Whether you're looking for an enthusiastic frontend/full-stack engineer, have a project in mind, or just want to say hi, my inbox is always open."
+        eyebrow="DIRECT ENGINEERING PIPELINE"
+        title="Initiate Contact & Collaboration"
+        desc="Available for Software Engineering roles, contract architecture, and high-performance product builds."
       />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.15fr] items-start">
-        {/* Left Column: Direct Info & Channels */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]">
+        {/* Left Column: Direct Channels & Status */}
         <Reveal className="space-y-4">
-          {/* Availability Card */}
-          <div className="rounded-3xl border border-border/80 bg-card/60 p-6 backdrop-blur-sm space-y-3">
-            <div className="flex items-center gap-2">
+          {/* Availability Status Card */}
+          <div className="panel rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-card p-5 backdrop-blur-md shadow-md">
+            <div className="flex items-center gap-2 mb-2">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="mono text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                Current Status
+              <span className="mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                Current Availability
               </span>
             </div>
-            <h4 className="text-base sm:text-lg font-bold text-foreground">
-              Open to Software Engineering Roles &amp; Projects
+            <h4 className="text-base font-bold text-foreground">
+              Open for Full-Time SWE Roles &amp; Contracts
             </h4>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Based in Comilla, Bangladesh (UTC+6). Actively interested in full-stack web developer
-              internships, junior roles, competitive hackathons, and open-source collaborations.
+            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+              Based in Bangladesh (UTC+6) with reliable high-speed infrastructure. Experienced in remote &amp; asynchronous workflows.
             </p>
+            <div className="mt-3 flex items-center justify-between text-[11px] mono text-muted-foreground border-t border-border/40 pt-2.5">
+              <span>Response SLA:</span>
+              <span className="text-primary font-semibold">&lt; 4 Hours</span>
+            </div>
           </div>
 
           {/* Contact Methods */}
           {[
             {
               Icon: Mail,
-              label: "Email Address",
+              label: "Primary Email",
               value: profile.email,
               href: `mailto:${profile.email}`,
               copyKey: "email",
             },
             {
               Icon: Phone,
-              label: "Phone / WhatsApp",
+              label: "Direct Phone",
               value: profile.phone,
-              href: profile.whatsapp,
+              href: `tel:${profile.phone.replace(/\s/g, "")}`,
               copyKey: "phone",
             },
             {
               Icon: MapPin,
-              label: "Location",
+              label: "Engineering Location",
               value: profile.location,
             },
           ].map(({ Icon: I, label, value, href, copyKey }) => (
             <div
               key={label}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 p-4 backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-card/90"
+              className="panel flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card/75 p-4 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:bg-card/95"
             >
               <a
                 href={href}
-                className={`flex min-w-0 flex-1 items-center gap-3.5 ${
-                  href ? "" : "pointer-events-none"
-                }`}
+                className={`flex min-w-0 flex-1 items-center gap-3.5 ${href ? "" : "pointer-events-none"}`}
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary text-primary shadow-sm">
                   <I className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="mono text-[10px] uppercase font-bold text-muted-foreground">
+                  <p className="mono text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
                     {label}
                   </p>
                   <p className="truncate text-xs sm:text-sm font-semibold text-foreground mt-0.5">
@@ -205,10 +206,10 @@ export function Contact() {
             </div>
           ))}
 
-          {/* Social Profiles */}
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur-sm">
-            <p className="mono mb-3 text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
-              Social Profiles &amp; Repositories
+          {/* Social Links */}
+          <div className="panel rounded-2xl border border-border/80 bg-card/75 p-5 backdrop-blur-sm">
+            <p className="mono mb-3 text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
+              Direct Engineering Profiles
             </p>
             <div className="flex flex-wrap gap-2.5">
               {socials.map(({ href, label, Icon: I }) => (
@@ -217,7 +218,8 @@ export function Contact() {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-secondary hover:text-primary"
+                    aria-label={label}
+                    className="flex items-center gap-2 rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2 text-xs font-medium text-foreground transition-all hover:border-primary/50 hover:bg-secondary hover:text-primary hover:shadow-[var(--glow-cyan)]"
                   >
                     <I className="size-3.5" />
                     <span>{label}</span>
@@ -228,123 +230,117 @@ export function Contact() {
           </div>
         </Reveal>
 
-        {/* Right Column: Approachable Contact Form */}
+        {/* Right Column: Contact Terminal Form */}
         <Reveal delay={0.08}>
-          <div className="rounded-3xl border border-border/80 bg-card/70 p-6 sm:p-8 backdrop-blur-sm shadow-xl">
-            <h3 className="text-xl font-bold text-foreground sm:text-2xl mb-1">
-              Send a Direct Message
-            </h3>
-            <p className="text-xs text-muted-foreground mb-5">
-              Fill in your details below and it will be delivered directly to Farhad.
-            </p>
+          <form
+            onSubmit={onSubmit}
+            className="panel relative space-y-4 rounded-3xl border border-border/80 bg-card/85 p-6 sm:p-8 backdrop-blur-md shadow-2xl"
+          >
+            {/* Honeypot */}
+            <input
+              type="text"
+              name="_gotcha"
+              tabIndex={-1}
+              autoComplete="off"
+              className="absolute -left-[9999px] size-px opacity-0"
+              aria-hidden="true"
+            />
 
-            <form onSubmit={onSubmit} className="space-y-4">
-              {/* Honeypot anti-spam */}
-              <input
-                type="text"
-                name="_gotcha"
-                tabIndex={-1}
-                autoComplete="off"
-                className="hidden"
+            {/* Inquire Intent Selector */}
+            <div>
+              <span className="mono mb-2 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
+                Inquiry Topic
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {intentPills.map((pill) => (
+                  <button
+                    key={pill}
+                    type="button"
+                    onClick={() => handleIntentClick(pill)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                      selectedIntent === pill
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "border border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {pill}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 pt-1">
+              <Field name="name" label="Your Name / Organization" placeholder="e.g. Alex Rivera · Tech Corp" />
+              <Field name="email" label="Contact Email" type="email" placeholder="alex@company.com" />
+            </div>
+
+            <label className="block">
+              <span className="mono mb-1.5 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
+                Project / Role Brief
+              </span>
+              <textarea
+                name="message"
+                required
+                rows={5}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Share details about the role, project scope, tech stack, or problem to solve..."
+                className="w-full resize-none rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
               />
+            </label>
 
-              {/* Topic Selector */}
-              <div>
-                <label className="mono block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                  Topic of Discussion
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {topicPills.map((topic) => {
-                    const isSelected = selectedTopic === topic;
-                    return (
-                      <button
-                        type="button"
-                        key={topic}
-                        onClick={() => {
-                          sound.click();
-                          setSelectedTopic(topic);
-                        }}
-                        className={`mono text-[11px] rounded-lg px-2.5 py-1 font-semibold transition-all ${
-                          isSelected
-                            ? "bg-primary text-primary-foreground shadow-xs"
-                            : "border border-border/70 bg-secondary/40 text-muted-foreground hover:border-border hover:text-foreground"
-                        }`}
-                      >
-                        {topic}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Name & Email inputs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="mono block text-[11px] font-bold text-muted-foreground mb-1">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    placeholder="e.g. Alex Rahman"
-                    className="w-full rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-                <div>
-                  <label className="mono block text-[11px] font-bold text-muted-foreground mb-1">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="alex@company.com"
-                    className="w-full rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-              </div>
-
-              {/* Message */}
-              <div>
-                <label className="mono block text-[11px] font-bold text-muted-foreground mb-1">
-                  Message
-                </label>
-                <textarea
-                  name="message"
-                  required
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me a bit about what you're building or what you'd like to talk about..."
-                  className="w-full rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
-                />
-              </div>
-
-              {/* Submit Button */}
+            <Magnetic>
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:scale-[1.01] active:scale-95 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:brightness-110 disabled:opacity-60 disabled:hover:scale-100"
+                style={{ background: "var(--gradient-brand)" }}
               >
-                {status === "sending" ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" /> Sending message...
-                  </>
-                ) : status === "sent" ? (
-                  <>
-                    <Check className="size-4" /> Message Sent Successfully!
-                  </>
-                ) : (
-                  <>
-                    <Send className="size-4" /> Send Message
-                  </>
-                )}
+                {status === "sending" && <Loader2 className="size-4 animate-spin" />}
+                {status === "sent" && <Check className="size-4 text-emerald-300" />}
+                {status === "error" && <AlertCircle className="size-4" />}
+                {status === "idle" && <Send className="size-4" />}
+                {status === "sending" && "Dispatching to Dashboard..."}
+                {status === "sent" && "Delivered to Farhad's Dashboard!"}
+                {status === "error" && "Delivery Failed — Please Try Again"}
+                {status === "idle" && "Transmit Message"}
               </button>
-            </form>
-          </div>
+            </Magnetic>
+
+            <p className="mono text-center text-[10px] text-muted-foreground flex items-center justify-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Direct transmission to Farhad's live dashboard &amp; {profile.email}
+            </p>
+          </form>
         </Reveal>
       </div>
     </Section>
+  );
+}
+
+function Field({
+  name,
+  label,
+  type = "text",
+  placeholder,
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  placeholder?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="mono mb-1.5 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
+        {label}
+      </span>
+      <input
+        name={name}
+        type={type}
+        required
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+      />
+    </label>
   );
 }

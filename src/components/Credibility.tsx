@@ -1,127 +1,249 @@
-import { Trophy, Award, BadgeCheck, Quote, CheckCircle2, Star } from "lucide-react";
-import { useDynamicTestimonials, useDynamicCertificates } from "@/hooks/usePortfolioData";
+import { useState, useEffect } from "react";
+import { ExternalLink, Quote, Award, Trophy, BadgeCheck, CheckCircle2, Star, Sparkles, Layers } from "lucide-react";
+import {
+  useDynamicProjects,
+  useDynamicTestimonials,
+  useDynamicCertificates,
+} from "@/hooks/usePortfolioData";
+import { getSpotlightConfig, type CaseStudySpotlightConfig } from "@/lib/supabase";
 import { Section, SectionHeading } from "./Section";
 import { Reveal } from "./Reveal";
+import { TiltCard } from "./TiltCard";
 import { Icon } from "./Icon";
 
 export function Credibility() {
+  const { projects } = useDynamicProjects();
   const { testimonials } = useDynamicTestimonials();
   const { certificates } = useDynamicCertificates();
+  const [spotlightConfig, setSpotlightConfig] = useState<CaseStudySpotlightConfig>(getSpotlightConfig());
+
+  useEffect(() => {
+    setSpotlightConfig(getSpotlightConfig());
+    const handleUpdate = () => setSpotlightConfig(getSpotlightConfig());
+    window.addEventListener("portfolio_data_changed", handleUpdate);
+    return () => window.removeEventListener("portfolio_data_changed", handleUpdate);
+  }, []);
+
+  const selectedProject =
+    projects.find((p) => p.slug === spotlightConfig.slug) ??
+    projects.find((p) => p.featured) ??
+    projects[0];
+
+  const spotlight = {
+    title: spotlightConfig.title || selectedProject?.title || "FixItNow",
+    tagline: spotlightConfig.tagline || selectedProject?.tagline || "Home Service Marketplace",
+    category: spotlightConfig.category || selectedProject?.category || "Full Stack Architecture",
+    image: spotlightConfig.image || selectedProject?.image || "",
+    live: spotlightConfig.live !== undefined ? spotlightConfig.live : selectedProject?.live,
+    problem:
+      spotlightConfig.problem ||
+      selectedProject?.challenges ||
+      selectedProject?.description ||
+      "Production-grade architectural problem solving.",
+    approach:
+      spotlightConfig.approach ||
+      selectedProject?.description ||
+      "Full-stack architecture connecting frontend, backend, and secure authentication.",
+    deliverables:
+      spotlightConfig.deliverables && spotlightConfig.deliverables.length > 0
+        ? spotlightConfig.deliverables
+        : selectedProject?.features && selectedProject.features.length > 0
+        ? selectedProject.features
+        : [
+            "Role-based dashboards — dedicated Customer, Technician and Admin flows with JWT + middleware route protection",
+            "Booking flow — service + date/time + address, with a visual status stepper",
+            "Stripe Checkout payments — full redirect flow with dedicated success/cancel pages",
+          ],
+    stack:
+      spotlightConfig.stack && spotlightConfig.stack.length > 0
+        ? spotlightConfig.stack
+        : selectedProject?.stack ?? selectedProject?.tech ?? ["Next.js", "TypeScript", "Tailwind CSS"],
+  };
 
   return (
     <Section id="credibility">
       <SectionHeading
-        number="08"
-        eyebrow="Evidence & Distinctions"
-        title="Verified achievements & peer feedback."
-        desc="Concrete milestones from competitive hackathons, coursework distinctions, and genuine collaboration feedback."
+        eyebrow="ENGINEERING PROOF & ENDORSEMENTS"
+        title="Production Credibility & Social Proof"
+        desc="Real-world case study architecture, mentor and team recommendations, and verified certifications."
       />
 
-      {/* Verified Distinctions & Awards Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start mb-10">
-        {/* Left: Certifications & Competitions */}
-        <Reveal>
-          <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-7 backdrop-blur-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-border/50">
-              <h3 className="mono text-xs uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-2">
-                <Trophy className="size-4 text-amber-400" /> Verified Honors &amp; Certifications
-              </h3>
-              <span className="mono text-[10px] text-primary">Academic &amp; Competitive</span>
+      {/* Case Study Spotlight: Deep Architectural Breakdown */}
+      <Reveal className="panel mb-12 grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-border/80 bg-card/80 p-6 sm:p-8 backdrop-blur-md shadow-2xl lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-black/60 shadow-lg group">
+          {spotlight.image ? (
+            <img
+              src={spotlight.image}
+              alt={spotlight.title}
+              className="size-full object-cover transition-transform duration-700 group-hover:scale-105 min-h-[300px] max-h-[460px]"
+            />
+          ) : (
+            <div className="flex min-h-[320px] items-center justify-center bg-secondary/50 p-8 text-center text-muted-foreground">
+              <Layers className="size-12 opacity-40 mb-2" />
+              <p className="text-xs">No Cover Image</p>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {certificates.map((c) => (
-                <div
-                  key={c.id || c.title}
-                  className="rounded-2xl border border-border/70 bg-secondary/30 p-4 transition-all hover:border-primary/40 hover:bg-secondary/60"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-                      <Icon name={c.icon || "award"} className="size-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-foreground leading-snug">
-                        {c.title}
-                      </h4>
-                      <p className="mono text-[11px] text-primary/80 mt-1">{c.issuer}</p>
-                      <span className="mono text-[10px] text-muted-foreground mt-0.5 block">
-                        {c.date}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Right: Hackathon Milestone Card */}
-        <Reveal delay={0.08}>
-          <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-card/70 to-card/60 p-6 sm:p-7 backdrop-blur-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="mono text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                Key Competitive Milestone
-              </span>
-            </div>
-
-            <h3 className="text-lg font-bold text-foreground">
-              6th Place · SUST CSE Carnival National Hackathon '26
-            </h3>
-
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Competed with <strong className="text-foreground">Team Zero_Bug_zone</strong> among
-              700+ registered teams across universities in Bangladesh. Cleared the preliminary round
-              into the top 50, built and shipped the "Super Agent Liquidity Risk Intelligence"
-              platform during an intensive 24-hour onsite hackathon, and placed 6th nationwide in
-              the final defense.
-            </p>
-
-            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs mono">
-              <span className="text-muted-foreground">Team Zero_Bug_zone</span>
-              <span className="text-amber-400 font-semibold">24h Onsite Finalist</span>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-
-      {/* Peer & Mentor Feedback */}
-      <Reveal delay={0.12}>
-        <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-7 backdrop-blur-sm">
-          <div className="flex items-center justify-between pb-3 border-b border-border/50 mb-5">
-            <h3 className="mono text-xs uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-2">
-              <Quote className="size-4 text-primary" /> Peer &amp; Supervisor Feedback
-            </h3>
-            <span className="mono text-[10px] text-muted-foreground">Collaboration Reviews</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {testimonials.map((t) => (
-              <div
-                key={t.id || t.name}
-                className="flex flex-col justify-between rounded-2xl border border-border/70 bg-secondary/25 p-5 transition-all hover:border-primary/40"
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
+          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+            <span className="mono rounded-lg border border-primary/40 bg-background/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md">
+              {spotlight.category}
+            </span>
+            {spotlight.live && (
+              <a
+                href={spotlight.live}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 transition-all"
               >
-                <div>
-                  <Quote className="size-4 text-primary/40 mb-2.5" />
-                  <p className="text-xs sm:text-sm text-foreground/90 italic leading-relaxed">
-                    "{t.quote}"
-                  </p>
-                </div>
+                Live Production ↗
+              </a>
+            )}
+          </div>
+        </div>
 
-                <div className="mt-4 border-t border-border/40 pt-3 flex items-center gap-2.5">
-                  <div className="size-8 rounded-full bg-primary/10 text-primary font-bold text-xs grid place-items-center border border-primary/20">
-                    {t.name.slice(0, 1)}
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-foreground">{t.name}</p>
-                    <p className="mono text-[10px] text-muted-foreground">{t.role}</p>
-                  </div>
-                </div>
-              </div>
+        <div className="flex flex-col justify-center space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="inline-flex size-2 rounded-full bg-primary animate-pulse" />
+              <p className="mono text-[10px] uppercase tracking-[0.2em] font-bold text-primary">
+                Featured Architectural Case Study
+              </p>
+            </div>
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              {spotlight.title}
+            </h3>
+            <p className="mt-1 text-xs sm:text-sm font-medium text-muted-foreground">
+              {spotlight.tagline}
+            </p>
+          </div>
+
+          <div className="space-y-3.5 border-y border-border/50 py-4 text-xs sm:text-sm leading-relaxed">
+            <div>
+              <p className="mono text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400">
+                The Core Problem
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {spotlight.problem}
+              </p>
+            </div>
+
+            <div>
+              <p className="mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400">
+                Architectural Approach
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {spotlight.approach}
+              </p>
+            </div>
+
+            <div>
+              <p className="mono text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
+                Measurable Impact &amp; Deliverables
+              </p>
+              <ul className="mt-1.5 space-y-1.5 text-muted-foreground">
+                {spotlight.deliverables.slice(0, 4).map((f, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <CheckCircle2 className="size-3.5 shrink-0 text-emerald-400 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Tech stack badges */}
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {spotlight.stack.map((t) => (
+              <span
+                key={t}
+                className="mono rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold text-foreground/80"
+              >
+                {t}
+              </span>
             ))}
           </div>
         </div>
       </Reveal>
+
+      {/* Testimonials & Verified Achievements Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Testimonials */}
+        <Reveal>
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] font-bold text-muted-foreground flex items-center gap-2">
+              <Quote className="size-3.5 text-primary" /> Verified Recommendations &amp; Feedback
+            </h3>
+            <span className="mono text-[10px] text-primary">Team &amp; Supervisors</span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {testimonials.map((t) => {
+              const rating = t.rating || 5;
+              return (
+                <TiltCard key={t.id || t.name} max={6} className="h-full">
+                  <article className="panel flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card/75 p-5 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:bg-card/95 hover:shadow-lg">
+                    <div>
+                      <div className="mb-3 flex items-center justify-between">
+                        <div className="flex items-center gap-1 text-amber-400">
+                          {[...Array(rating)].map((_, idx) => (
+                            <Star key={idx} className="size-3 fill-amber-400" />
+                          ))}
+                        </div>
+                        <BadgeCheck className="size-4 text-primary" />
+                      </div>
+                      <p className="text-xs sm:text-sm leading-relaxed text-foreground/90 italic">
+                        "{t.quote}"
+                      </p>
+                    </div>
+
+                    <div className="mt-4 border-t border-border/40 pt-3 flex items-center gap-2.5">
+                      <div className="size-8 rounded-full bg-primary/10 text-primary font-bold text-xs grid place-items-center border border-primary/20">
+                        {t.name.slice(0, 1)}
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-foreground">{t.name}</p>
+                        <p className="mono text-[10px] text-muted-foreground">{t.role}</p>
+                      </div>
+                    </div>
+                  </article>
+                </TiltCard>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        {/* Certificates & Honors */}
+        <Reveal delay={0.08}>
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="mono text-[11px] uppercase tracking-[0.2em] font-bold text-muted-foreground flex items-center gap-2">
+              <Trophy className="size-3.5 text-amber-400" /> Verified Certifications &amp; Honors
+            </h3>
+            <span className="mono text-[10px] text-amber-400">Awards &amp; Programs</span>
+          </div>
+
+          <div className="space-y-3">
+            {certificates.map((c) => (
+              <TiltCard key={c.id || c.title} max={4}>
+                <div className="panel group flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card/75 p-3.5 sm:p-4 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:bg-card/95 hover:shadow-md">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-secondary text-primary transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/40 shadow-sm">
+                    <Icon name={c.icon || "award"} className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                      {c.title}
+                    </p>
+                    <p className="mono truncate text-[11px] text-muted-foreground mt-0.5">
+                      {c.issuer} · <span className="text-primary/90 font-semibold">{c.date}</span>
+                    </p>
+                  </div>
+                  <BadgeCheck className="size-4 shrink-0 text-emerald-400/80" />
+                </div>
+              </TiltCard>
+            ))}
+          </div>
+        </Reveal>
+      </div>
     </Section>
   );
 }
+

@@ -2,55 +2,40 @@ import { useMemo, useState } from "react";
 import { useDynamicSkills } from "@/hooks/usePortfolioData";
 import { Section, SectionHeading } from "./Section";
 import { Reveal } from "./Reveal";
+import { TiltCard } from "./TiltCard";
 import { Icon } from "./Icon";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Search,
-  X,
-  Sparkles,
-  Terminal,
-  Code2,
-  Database,
-  Wrench,
-  ArrowRight,
-  CheckCircle2,
-} from "lucide-react";
-import { sound } from "@/lib/sound";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Search, X, Sparkles, Terminal, Code2, Database, Wrench, ShieldCheck, Layers } from "lucide-react";
 
-type SkillItem = {
+const accentVar: Record<string, string> = {
+  cyan: "var(--cyan)",
+  violet: "var(--violet)",
+  lime: "var(--lime)",
+  amber: "var(--amber)",
+  pink: "var(--pink)",
+};
+
+type Item = {
   name: string;
   level: string;
   note: string;
   logo: string;
   category: string;
+  color: string;
   icon: string;
-  usedIn?: string[];
+  value?: number;
 };
 
-const DARK_LOGOS = new Set([
-  "express",
-  "jsonwebtokens",
-  "vercel",
-  "github",
-  "nextdotjs",
-  "apachekafka",
-  "c",
-  "leetcode",
-]);
+const DARK_LOGOS = new Set(["express", "jsonwebtokens", "vercel", "github", "nextdotjs", "apachekafka", "c", "leetcode"]);
 
 const logoSrc = (slug: string) =>
   `https://cdn.simpleicons.org/${slug}${DARK_LOGOS.has(slug) ? "/e8e8f0" : ""}`;
 
-function SkillLogo({ item, className = "" }: { item: SkillItem; className?: string }) {
+function SkillLogo({ item, className = "" }: { item: Item; className?: string }) {
   return (
     <span
-      className={`relative inline-grid place-items-center rounded-xl border border-border/80 bg-secondary/50 p-2 transition-transform ${className}`}
+      className={`relative inline-grid place-items-center rounded-xl border border-border/80 bg-secondary/50 p-2 shadow-inner transition-transform group-hover:scale-105 ${className}`}
     >
       <img
         src={logoSrc(item.logo)}
@@ -67,11 +52,11 @@ function SkillLogo({ item, className = "" }: { item: SkillItem; className?: stri
 
 export function Skills() {
   const { skillGroups } = useDynamicSkills();
-  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [active, setActive] = useState<string>("All");
   const [search, setSearch] = useState<string>("");
-  const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
+  const [selected, setSelected] = useState<Item | null>(null);
 
-  const allSkills: SkillItem[] = useMemo(
+  const allSkills: Item[] = useMemo(
     () =>
       skillGroups.flatMap((g) =>
         g.skills.map((s) => ({
@@ -80,54 +65,86 @@ export function Skills() {
           note: s.note,
           logo: s.logo,
           category: g.category,
+          color: accentVar[g.accent] ?? "var(--cyan)",
           icon: g.icon,
-          usedIn:
-            "usedIn" in s && Array.isArray((s as { usedIn?: string[] }).usedIn)
-              ? (s as { usedIn: string[] }).usedIn
-              : [],
-        })),
+          value: s.value,
+        }))
       ),
-    [skillGroups],
+    [skillGroups]
   );
 
-  const categories = useMemo(() => ["All", ...skillGroups.map((g) => g.category)], [skillGroups]);
+  const filters = useMemo(
+    () => [
+      { category: "All", icon: "sparkles", count: allSkills.length },
+      ...skillGroups.map((g) => ({
+        category: g.category,
+        icon: g.icon,
+        count: g.skills.length,
+      })),
+    ],
+    [skillGroups, allSkills.length]
+  );
 
+  // Filter by category and search
   const filteredSkills = useMemo(() => {
-    const q = search.toLowerCase().trim();
     return allSkills.filter((s) => {
-      const matchCat = activeCategory === "All" || s.category === activeCategory;
+      const matchCat = active === "All" || s.category === active;
+      const q = search.toLowerCase().trim();
       const matchSearch =
         !q ||
         s.name.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
-        s.note.toLowerCase().includes(q) ||
-        (s.usedIn && s.usedIn.some((p) => p.toLowerCase().includes(q)));
+        s.note.toLowerCase().includes(q);
       return matchCat && matchSearch;
     });
-  }, [allSkills, activeCategory, search]);
-
-  const viewProjectsForSkill = (skillName: string) => {
-    sound.pop();
-    setSelectedSkill(null);
-    window.dispatchEvent(
-      new CustomEvent("portfolio_filter_skill", { detail: { skill: skillName } }),
-    );
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, [allSkills, active, search]);
 
   return (
     <Section id="skills">
       <SectionHeading
-        number="03"
-        eyebrow="Practical Toolchain"
-        title="Technical skills linked to real projects."
-        desc="Technologies I actively develop with, grouped by practical domain and connected to shipped applications — with no fabricated proficiency percentages."
-        action={
-          <div className="relative w-full max-w-xs md:w-72">
+        eyebrow="TECHNICAL ARSENAL & TOOLCHAIN"
+        title="Skills & Systems Mastery"
+        desc="Production-tested technologies across systems, scalable backends, low-latency frontends, databases, and DevOps."
+      />
+
+      {/* Interactive Controls Bar: Category Pills + Search */}
+      <Reveal className="mb-8 space-y-4">
+        {/* Category Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {filters.map((f) => {
+            const isSelected = active === f.category;
+            return (
+              <button
+                key={f.category}
+                onClick={() => setActive(f.category)}
+                aria-pressed={isSelected}
+                className={`mono inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-medium transition-all sm:px-3.5 sm:text-xs ${
+                  isSelected
+                    ? "border-primary bg-primary/10 text-primary shadow-[var(--glow-cyan)]"
+                    : "border-border/80 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:bg-secondary hover:text-foreground"
+                }`}
+              >
+                <Icon name={f.icon} className="size-3.5 shrink-0" />
+                <span className="truncate">{f.category}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[9px] font-semibold ${
+                    isSelected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
+                  }`}
+                >
+                  {f.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Live Search & Count */}
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search skill or project usage..."
+              placeholder="Search tech, framework, or tool..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-border/80 bg-secondary/40 py-2 pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -141,172 +158,141 @@ export function Skills() {
               </button>
             )}
           </div>
-        }
-      />
-
-      {/* Category Pills Bar */}
-      <Reveal className="mb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          {categories.map((cat) => {
-            const isSelected = activeCategory === cat;
-            const count =
-              cat === "All" ? allSkills.length : allSkills.filter((s) => s.category === cat).length;
-
-            return (
-              <button
-                key={cat}
-                onClick={() => {
-                  sound.click();
-                  setActiveCategory(cat);
-                }}
-                className={`mono inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isSelected
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "border border-border/70 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                }`}
-              >
-                <span>{cat}</span>
-                <span className="opacity-70 text-[10px]">({count})</span>
-              </button>
-            );
-          })}
+          <span className="mono shrink-0 text-[11px] text-muted-foreground">
+            {filteredSkills.length} of {allSkills.length} tools
+          </span>
         </div>
       </Reveal>
 
-      {/* Skills Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredSkills.map((s, i) => {
-          const catColors: Record<string, string> = {
-            Languages: "border-pink/30 hover:border-pink/70 hover:shadow-[0_14px_30px_-12px_rgba(244,114,182,0.22)]",
-            Frontend: "border-cyan/30 hover:border-cyan/70 hover:shadow-[0_14px_30px_-12px_rgba(34,211,238,0.22)]",
-            "Backend & APIs": "border-lime/30 hover:border-lime/70 hover:shadow-[0_14px_30px_-12px_rgba(74,222,128,0.22)]",
-            "Databases & Storage": "border-violet/30 hover:border-violet/70 hover:shadow-[0_14px_30px_-12px_rgba(167,139,250,0.22)]",
-            "Tools & Environment": "border-amber/30 hover:border-amber/70 hover:shadow-[0_14px_30px_-12px_rgba(251,191,36,0.22)]",
-          };
-          const cardAccent =
-            catColors[s.category] ||
-            "border-cyan/30 hover:border-cyan/70 hover:shadow-[0_14px_30px_-12px_rgba(34,211,238,0.22)]";
-          return (
-          <Reveal key={`${s.category}-${s.name}`} delay={Math.min(i, 8) * 0.03}>
-            <div
-              onClick={() => setSelectedSkill(s)}
-              className={`group cursor-pointer rounded-2xl border bg-card/70 p-4 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-card/95 ${cardAccent}`}
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <SkillLogo item={s} className="size-10 group-hover:scale-105" />
-                  <div>
-                    <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-                      {s.name}
-                    </h4>
-                    <span className="mono text-[10px] text-muted-foreground font-medium">
-                      {s.category}
-                    </span>
-                  </div>
-                </div>
+      {/* Grid of Skill Cards */}
+      <TooltipProvider delayDuration={150}>
+        <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredSkills.map((s, i) => (
+            <Reveal key={`${s.category}-${s.name}`} delay={Math.min(i, 10) * 0.03}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(s)}
+                    className="block h-full w-full text-left"
+                    aria-label={`${s.name} details`}
+                  >
+                    <TiltCard max={8} className="h-full">
+                      <article className="panel relative h-full overflow-hidden border-border/80 bg-card/75 p-4 sm:p-5 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:bg-card/95 hover:shadow-lg">
+                        {/* Ambient Neon Glow on Hover */}
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-x-0 -top-24 h-40 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-30"
+                          style={{ background: s.color }}
+                        />
 
-                <span className="mono rounded-md bg-secondary/80 px-2 py-0.5 text-[9px] font-semibold text-primary border border-border/60">
-                  {s.level}
-                </span>
-              </div>
+                        {/* Top row: Name & Logo */}
+                        <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                              {s.name}
+                            </h3>
+                            <div className="mt-1 flex items-center gap-1.5">
+                              <span
+                                className="mono rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider"
+                                style={{
+                                  backgroundColor: `color-mix(in oklab, ${s.color} 12%, transparent)`,
+                                  color: s.color,
+                                  border: `1px solid color-mix(in oklab, ${s.color} 30%, transparent)`,
+                                }}
+                              >
+                                {s.level}
+                              </span>
+                            </div>
+                          </div>
+                          <SkillLogo
+                            item={s}
+                            className="size-11 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+                          />
+                        </div>
 
-              {/* Note / Context */}
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground line-clamp-2">
-                {s.note}
-              </p>
+                        {/* Note / Context summary */}
+                        <p className="mt-3.5 text-xs leading-relaxed text-muted-foreground line-clamp-3">
+                          {s.note}
+                        </p>
+                      </article>
+                    </TiltCard>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-64 border border-border bg-popover p-3 text-xs text-popover-foreground shadow-xl">
+                  <p className="font-bold text-foreground">{s.name}</p>
+                  <p className="mt-1 text-muted-foreground leading-relaxed">{s.note}</p>
+                  <p className="mono mt-2 text-[10px] text-primary">Click for architectural context →</p>
+                </TooltipContent>
+              </Tooltip>
+            </Reveal>
+          ))}
+        </div>
+      </TooltipProvider>
 
-              {/* Connected Projects */}
-              {s.usedIn && s.usedIn.length > 0 && (
-                <div className="mt-3.5 border-t border-border/40 pt-2.5 flex items-center justify-between text-[11px]">
-                  <div className="flex items-center gap-1.5 overflow-hidden">
-                    <span className="mono text-[10px] text-muted-foreground">Used in:</span>
-                    <div className="flex flex-wrap gap-1">
-                      {s.usedIn.slice(0, 2).map((proj) => (
-                        <span
-                          key={proj}
-                          className="mono rounded bg-secondary/80 px-1.5 py-0.2 text-[9px] font-semibold text-foreground"
-                        >
-                          {proj}
-                        </span>
-                      ))}
-                      {s.usedIn.length > 2 && (
-                        <span className="mono text-[9px] text-muted-foreground">
-                          +{s.usedIn.length - 2}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-primary group-hover:underline">View →</span>
-                </div>
-              )}
-            </div>
-          </Reveal>
-          );
-        })}
-      </div>
-
-      {/* Skill Detail Dialog */}
-      <Dialog open={!!selectedSkill} onOpenChange={(o) => !o && setSelectedSkill(null)}>
-        <DialogContent className="max-w-md border border-border/80 bg-card p-6 shadow-2xl rounded-3xl">
-          {selectedSkill && (
+      {/* Technical Inspection Modal */}
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="max-w-md border border-border/80 bg-card p-6 shadow-2xl rounded-2xl">
+          {selected && (
             <>
               <DialogHeader>
-                <div className="flex items-center gap-3.5">
-                  <SkillLogo item={selectedSkill} className="size-12" />
-                  <div>
-                    <DialogTitle className="text-lg font-bold text-foreground">
-                      {selectedSkill.name}
+                <div className="flex items-center gap-3">
+                  <SkillLogo item={selected} className="size-14" />
+                  <div className="min-w-0">
+                    <DialogTitle className="truncate text-lg font-bold text-foreground">
+                      {selected.name}
                     </DialogTitle>
-                    <div className="flex items-center gap-2 mt-1 mono text-xs text-muted-foreground">
-                      <span>{selectedSkill.category}</span>
-                      <span>·</span>
-                      <span className="text-primary font-semibold">{selectedSkill.level}</span>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span
+                        className="mono rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                        style={{
+                          backgroundColor: `color-mix(in oklab, ${selected.color} 15%, transparent)`,
+                          color: selected.color,
+                          border: `1px solid color-mix(in oklab, ${selected.color} 40%, transparent)`,
+                        }}
+                      >
+                        {selected.level}
+                      </span>
+                      <span className="text-xs text-muted-foreground">•</span>
+                      <span className="text-xs text-muted-foreground">{selected.category}</span>
                     </div>
                   </div>
                 </div>
               </DialogHeader>
 
               <div className="mt-4 rounded-xl border border-border/60 bg-secondary/40 p-4 space-y-2">
-                <div className="text-xs font-bold text-foreground flex items-center gap-1.5 mono">
-                  <Terminal className="size-3.5 text-primary" /> Practical Application
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Terminal className="size-3.5 text-primary" /> Engineering Application &amp; Notes
                 </div>
                 <DialogDescription className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                  {selectedSkill.note}
+                  {selected.note}
                 </DialogDescription>
               </div>
 
-              {selectedSkill.usedIn && selectedSkill.usedIn.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Verified Project Usage
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedSkill.usedIn.map((p) => (
-                      <span
-                        key={p}
-                        className="mono rounded-lg border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-foreground"
-                      >
-                        {p}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
                 <button
                   type="button"
-                  onClick={() => viewProjectsForSkill(selectedSkill.name)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-xs"
+                  onClick={() => {
+                    sound.pop();
+                    const skillName = selected.name;
+                    setSelected(null);
+                    window.dispatchEvent(
+                      new CustomEvent("portfolio_filter_skill", { detail: { skill: skillName } })
+                    );
+                    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-xs"
                 >
                   <Sparkles className="size-3.5" />
-                  <span>Show Projects with {selectedSkill.name}</span>
+                  <span>View Projects ({selected.name}) →</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSelectedSkill(null)}
-                  className="rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80"
+                  onClick={() => {
+                    sound.click();
+                    setSelected(null);
+                  }}
+                  className="rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
                 >
                   Close
                 </button>

@@ -1,78 +1,56 @@
-import { Reveal } from "./Reveal";
-
-interface SectionHeadingProps {
-  eyebrow?: string;
-  title: string;
-  desc?: string;
-  number?: string;
-  align?: "left" | "center";
-  action?: React.ReactNode;
-  className?: string;
-}
+import React from "react";
 
 export function SectionHeading({
   eyebrow,
   title,
   desc,
-  number,
   align = "left",
-  action,
-  className = "",
-}: SectionHeadingProps) {
-  if (align === "center") {
-    return (
-      <Reveal className={`mx-auto mb-12 max-w-2xl text-center ${className}`}>
-        {eyebrow && (
-          <p className="mono mb-3 inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan shadow-xs backdrop-blur-sm">
-            {number && <span className="text-violet font-bold">[{number}]</span>}
-            <span className="size-1.5 rounded-full bg-lime animate-pulse" />
-            {eyebrow}
-          </p>
-        )}
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
-          {title}
-        </h2>
-        {desc && (
-          <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {desc}
-          </p>
-        )}
-        {action && <div className="mt-5 flex justify-center">{action}</div>}
-      </Reveal>
-    );
-  }
+  underlineColor = "blue",
+}: {
+  eyebrow?: string;
+  title: string;
+  desc?: string;
+  align?: "left" | "center";
+  underlineColor?: "blue" | "red";
+}) {
+  const isCenter = align === "center";
 
   return (
-    <Reveal className={`mb-10 sm:mb-14 ${className}`}>
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          {eyebrow && (
-            <div className="mono mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary backdrop-blur-sm">
-              {number && (
-                <span className="rounded bg-gradient-to-r from-cyan/25 to-violet/25 px-1.5 py-0.5 text-cyan border border-cyan/30 font-bold">
-                  //{number}
-                </span>
-              )}
-              <span className="size-1.5 rounded-full bg-lime animate-pulse" />
-              <span>{eyebrow}</span>
-            </div>
-          )}
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.65rem] text-foreground leading-[1.12]">
-            {title}
-          </h2>
-          <div
-            className="mt-3 h-[3px] w-20 rounded-full opacity-90"
-            style={{ background: "var(--gradient-rainbow)" }}
-          />
-          {desc && (
-            <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground sm:text-base max-w-xl">
-              {desc}
-            </p>
-          )}
+    <div className={`mb-10 max-w-3xl ${isCenter ? "mx-auto text-center" : "text-left"}`}>
+      {eyebrow && (
+        <div className={`mb-2 flex items-center gap-2 ${isCenter ? "justify-center" : ""}`}>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded border-2 border-slate-900 dark:border-slate-500 shadow-[1px_1px_0px_#0f172a] dark:shadow-[1px_1px_0px_#000]">
+            {eyebrow}
+          </span>
         </div>
-        {action && <div className="shrink-0">{action}</div>}
-      </div>
-    </Reveal>
+      )}
+      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <span className="relative inline-block">
+          {title}
+          <svg
+            className="absolute -bottom-2 left-0 w-full overflow-visible pointer-events-none"
+            height="12"
+            viewBox="0 0 200 12"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M2 8C55 3 145 2 198 7C160 11 80 11 30 10"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              className={underlineColor === "red" ? "text-accent stroke-draw" : "text-primary stroke-draw"}
+            />
+          </svg>
+        </span>
+      </h2>
+      {desc && (
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base font-normal max-w-[68ch]">
+          {desc}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -80,20 +58,23 @@ export function Section({
   id,
   children,
   className = "",
-  background,
+  bgStyle = "",
 }: {
   id: string;
   children: React.ReactNode;
   className?: string;
-  background?: React.ReactNode;
+  bgStyle?: string;
 }) {
+  const isTornEdge = bgStyle === "bg-blueprint" || bgStyle === "bg-dark-ink";
+
   return (
     <section
       id={id}
-      className={`relative scroll-mt-24 overflow-hidden px-5 py-16 sm:py-24 ${className}`}
+      className={`relative scroll-mt-24 px-5 py-20 sm:py-24 ${bgStyle} ${
+        isTornEdge ? "torn-edge-top torn-edge-bottom" : ""
+      } ${className}`}
     >
-      {background}
-      <div className="relative z-10 mx-auto w-full max-w-6xl">{children}</div>
+      <div className="mx-auto w-full max-w-6xl">{children}</div>
     </section>
   );
 }

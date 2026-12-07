@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { profile } from "@/data/portfolio";
-import { Loader } from "@/components/Loader";
 import { Navbar } from "@/components/Navbar";
-import { ScrollProgress, CursorGlow } from "@/components/Chrome";
+import { ScrollProgress } from "@/components/Chrome";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
 import { Education } from "@/components/Education";
 import { Experience } from "@/components/Experience";
+import { Credibility } from "@/components/Credibility";
 import { GithubDash } from "@/components/GithubDash";
+import { LiveActivity } from "@/components/LiveActivity";
 import { Services } from "@/components/Services";
 import { Guestbook } from "@/components/Guestbook";
 import { Contact } from "@/components/Contact";
@@ -18,10 +19,16 @@ import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { ResumeModal } from "@/components/ResumeModal";
+import { MessageModal } from "@/components/MessageModal";
+import { AskFarhadAI } from "@/components/AskFarhadAI";
+import { AchievementPopup } from "@/components/AchievementPopup";
+import { Corkboard } from "@/components/Corkboard";
+import { NowSection } from "@/components/NowSection";
+import { useHomeSectionsConfig } from "@/hooks/usePortfolioData";
 
-const title = "Md. Farhadul Islam — CSE Student & Frontend Developer";
+const title = "Md. Farhadul Islam — Software Engineer & Builder";
 const description =
-  "Portfolio of Md. Farhadul Islam, Computer Science & Engineering student at BAIUST — React, Next.js and Node.js projects, hackathon wins and interactive 3D web experiences.";
+  "Portfolio of Md. Farhadul Islam, Computer Science & Engineering student at BAIUST — Full-stack React, Next.js, and Node.js systems, competitive hackathon wins, and production engineering.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,47 +52,76 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [isMessageOpen, setIsMessageOpen] = useState(false);
+  const homeSections = useHomeSectionsConfig();
 
   useEffect(() => {
     const handleOpenResume = () => setIsResumeOpen(true);
+    const handleOpenMessage = () => setIsMessageOpen(true);
 
     window.addEventListener("open_resume_modal", handleOpenResume);
+    window.addEventListener("open_message_modal", handleOpenMessage);
 
     return () => {
       window.removeEventListener("open_resume_modal", handleOpenResume);
+      window.removeEventListener("open_message_modal", handleOpenMessage);
     };
   }, []);
 
-  return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* Pro Engineering Dot-Matrix & Ambient Color Mesh */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="engineering-dots absolute inset-0 opacity-60" />
-        <div className="absolute -top-40 -left-32 size-[36rem] rounded-full bg-cyan/10 blur-[130px] animate-pulse [animation-duration:8s]" />
-        <div className="absolute top-1/3 -right-32 size-[32rem] rounded-full bg-violet/10 blur-[130px] animate-pulse [animation-duration:11s]" />
-        <div className="absolute -bottom-40 left-1/3 size-[30rem] rounded-full bg-lime/8 blur-[130px] animate-pulse [animation-duration:13s]" />
-      </div>
+  const sectionComponentMap: Record<string, React.ReactNode> = {
+    hero: <Hero />,
+    about: <About />,
+    skills: <Skills />,
+    projects: <Projects />,
+    achievements: <Corkboard />,
+    now: <NowSection />,
+    education: <Education />,
+    experience: <Experience />,
+    credibility: <Credibility />,
+    github: <GithubDash />,
+    activity: <LiveActivity />,
+    services: <Services />,
+    guestbook: <Guestbook />,
+    contact: <Contact />,
+  };
 
-      <Loader />
+  return (
+    <div className="relative min-h-screen bg-background text-foreground">
       <ScrollProgress />
-      <CursorGlow />
       <Navbar />
-      <main className="relative z-10">
-        <Hero />
-        <About />
-        <Projects />
-        <Skills />
-        <Experience />
-        <Education />
-        <GithubDash />
-        <Services />
-        <Guestbook />
-        <Contact />
+      <main>
+        {homeSections.sections
+          .filter((sec) => sec.enabled)
+          .map((sec, idx) => {
+            const Component = sectionComponentMap[sec.id];
+            if (!Component) return null;
+
+            const isTorn = sec.bgStyle === "bg-blueprint" || sec.bgStyle === "bg-dark-ink";
+            return (
+              <div
+                key={`${sec.id}-${idx}`}
+                className={`relative ${sec.bgStyle || "bg-paper"} ${
+                  isTorn ? "torn-edge-top torn-edge-bottom" : ""
+                }`}
+              >
+                {Component}
+              </div>
+            );
+          })}
       </main>
       <Footer />
       <CommandPalette />
+      <AchievementPopup />
       <WhatsAppFloat />
-      <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
+      <AskFarhadAI />
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+      />
+      <MessageModal
+        isOpen={isMessageOpen}
+        onClose={() => setIsMessageOpen(false)}
+      />
     </div>
   );
 }
