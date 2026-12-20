@@ -1,271 +1,408 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
-  ExternalLink,
-  Trophy,
-  Calendar,
-  Sparkles,
-  CheckCircle,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   Briefcase,
-  Layers,
-  Info,
-  X,
+  CheckCircle2,
+  Code2,
+  Compass,
+  Rocket,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
 } from "lucide-react";
+import { motion, type PanInfo } from "motion/react";
 import { useDynamicExperience } from "@/hooks/usePortfolioData";
-import { Section, SectionHeading } from "./Section";
-import { Reveal } from "./Reveal";
-import { TiltCard } from "./TiltCard";
-import { GithubIcon } from "./BrandIcons";
+import { sound } from "@/lib/sound";
+import { SectionDivider, SectionEyebrow } from "./Section";
+
+const PROCESS_STEPS = [
+  { label: "Discover & Scope", detail: "Clarify requirements & risks", Icon: Compass },
+  { label: "System Architecture", detail: "Schema, APIs & SOLID layers", Icon: Code2 },
+  { label: "Build & Test", detail: "Incremental UI + Vitest QA", Icon: Rocket },
+  { label: "Secure & Optimize", detail: "OWASP, Zod & Core Web Vitals", Icon: ShieldCheck },
+  { label: "Ship to Production", detail: "CI/CD, SSR & monitoring", Icon: CheckCircle2 },
+];
+
+const PRISM_GRADIENTS = [
+  "from-[#6d28d9] via-[#5b21b6] to-[#2e1065]",
+  "from-[#b45309] via-[#9a3412] to-[#27110b]",
+  "from-[#047857] via-[#065f46] to-[#022c22]",
+  "from-[#1d4ed8] via-[#1e3a8a] to-[#0f172a]",
+  "from-[#be185d] via-[#831843] to-[#2d0a1a]",
+  "from-[#0f766e] via-[#115e59] to-[#042f2e]",
+];
 
 export function Experience() {
   const { experience } = useDynamicExperience();
-  const [activeTag, setActiveTag] = useState<string>("All");
-  const [selectedExp, setSelectedExp] = useState<any | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
+  const [hackIndex, setHackIndex] = useState(0);
 
-  // Derive unique tags
-  const tags = useMemo(() => {
-    const set = new Set<string>();
-    experience.forEach((e) => {
-      e.tags?.forEach((t: string) => set.add(t));
-    });
-    return ["All", ...Array.from(set)];
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
+    }, 2400);
+    return () => clearInterval(timer);
+  }, []);
+
+  const { hackathons, workExperience } = useMemo(() => {
+    const isHackathon = (item: (typeof experience)[number]) => {
+      const hay = `${item.title} ${item.org} ${item.highlight ?? ""} ${(item.tags ?? []).join(" ")}`.toLowerCase();
+      return (
+        hay.includes("hackathon") ||
+        hay.includes("carnival") ||
+        hay.includes("contest") ||
+        hay.includes("icpc") ||
+        hay.includes("olympiad")
+      );
+    };
+
+    const hacks = experience.filter(isHackathon);
+    const work = experience.filter((item) => !isHackathon(item));
+    return { hackathons: hacks, workExperience: work };
   }, [experience]);
 
-  // Filter experience items
-  const filtered = useMemo(() => {
-    if (activeTag === "All") return experience;
-    return experience.filter((e) => e.tags?.includes(activeTag));
-  }, [experience, activeTag]);
+  useEffect(() => {
+    if (hackathons.length > 0 && hackIndex >= hackathons.length) {
+      setHackIndex(0);
+    }
+  }, [hackathons.length, hackIndex]);
+
+  const totalHacks = hackathons.length;
+
+  const prevHack = () => {
+    if (!totalHacks) return;
+    sound.click();
+    setHackIndex((i) => (i - 1 + totalHacks) % totalHacks);
+  };
+
+  const nextHack = () => {
+    if (!totalHacks) return;
+    sound.click();
+    setHackIndex((i) => (i + 1) % totalHacks);
+  };
+
+  const handlePrismDragEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (totalHacks <= 1) return;
+    if (info.offset.x < -40 || info.velocity.x < -250) {
+      nextHack();
+    } else if (info.offset.x > 40 || info.velocity.x > 250) {
+      prevHack();
+    }
+  };
+
+  const getOffset = (idx: number) => {
+    if (totalHacks <= 1) return 0;
+    let diff = idx - hackIndex;
+    if (diff > totalHacks / 2) diff -= totalHacks;
+    if (diff < -totalHacks / 2) diff += totalHacks;
+    return diff;
+  };
 
   return (
-    <Section id="experience">
-      <SectionHeading
-        eyebrow="Beyond the Classroom"
-        title="Hackathons & Experience"
-        desc="24-hour onsite hackathons, competitive engineering sprints, and remote internships."
-      />
+    <section id="process" className="bg-lavender-grid relative py-24 sm:py-32">
+      <div className="absolute top-0 inset-x-0">
+        <SectionDivider tone="light" />
+      </div>
+      <div className="mx-auto max-w-7xl px-5">
+        {/* Top Process Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5 }}
+          className="mx-auto max-w-2xl text-center"
+        >
+          <SectionEyebrow index="06" label="Hackathons & Workflow" tone="light" className="mb-4" />
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            Hackathon Wins &amp;{" "}
+            <span className="text-brand-gradient">Production Delivery</span>
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            Every project follows a disciplined engineering lifecycle — clear requirements, modular architecture, automated QA, and measurable impact.
+          </p>
 
-      {/* Filter Tabs */}
-      <Reveal className="mb-8 flex flex-wrap justify-center gap-2">
-        {tags.map((tag) => {
-          const isActive = activeTag === tag;
-          return (
-            <button
-              key={tag}
-              onClick={() => setActiveTag(tag)}
-              className={`mono inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                isActive
-                  ? "border border-primary/50 bg-primary/15 text-primary shadow-[0_0_15px_rgba(6,182,212,0.2)]"
-                  : "border border-border/70 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-              }`}
+          <div className="mt-8 flex flex-col items-center">
+            <motion.div
+              whileHover={{ rotate: 0, scale: 1.04 }}
+              className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-900 shadow-md -rotate-2 cursor-default"
             >
-              <span>{tag}</span>
-            </button>
-          );
-        })}
-      </Reveal>
+              <span className="size-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Md. Farhadul Islam: Engineering Workflow</span>
+            </motion.div>
+            <motion.div
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              style={{ transformOrigin: "top" }}
+              className="h-8 w-0.5 bg-gradient-to-b from-emerald-400 to-teal-600"
+            />
+          </div>
+        </motion.div>
 
-      {/* Grid of Pro Cards */}
-      <div className="grid gap-6 lg:grid-cols-2 items-stretch">
-        {filtered.map((e, i) => (
-          <Reveal key={e.title + i} delay={i * 0.08} className="h-full">
-            <TiltCard max={5} className="h-full">
-              <article className="panel group flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-                {/* Image Header */}
-                <div className="relative h-56 w-full overflow-hidden border-b border-border/40 bg-secondary/30">
-                  {e.image ? (
-                    <img
-                      src={e.image}
-                      alt={e.title}
-                      loading="lazy"
-                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="size-full bg-gradient-to-br from-primary/10 via-secondary to-background grid place-items-center">
-                      <Briefcase className="size-10 text-primary/40" />
-                    </div>
-                  )}
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent"
-                  />
+        {/* Dark Teal 5-Step Animated Process Pipeline */}
+        <div className="rounded-3xl border border-teal-500/25 bg-gradient-to-br from-[#071821] via-[#0b1f2a] to-[#08131d] p-7 sm:p-10 text-white shadow-2xl">
+          <div className="relative grid grid-cols-2 gap-6 sm:grid-cols-5">
+            <div
+              aria-hidden
+              className="hidden sm:block absolute top-7 left-[10%] right-[10%] h-0.5 bg-white/10"
+            >
+              <motion.div
+                className="h-full bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-400 shadow-[0_0_12px_#2dd4bf]"
+                animate={{ width: `${(activeStep / (PROCESS_STEPS.length - 1)) * 100}%` }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+              />
+            </div>
 
-                  {/* Top Status & Tags */}
-                  <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
-                    <span
-                      className={`mono rounded-lg border px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md ${
-                        e.status === "active"
-                          ? "border-lime/40 bg-lime/15 text-lime"
-                          : "border-primary/40 bg-primary/15 text-primary"
-                      }`}
+            {PROCESS_STEPS.map((step, idx) => {
+              const Icon = step.Icon;
+              const isCurrent = idx === activeStep;
+              const isCompleted = idx <= activeStep;
+              return (
+                <button
+                  key={step.label}
+                  type="button"
+                  onClick={() => setActiveStep(idx)}
+                  className="relative z-10 flex flex-col items-center text-center group focus:outline-none"
+                >
+                  <motion.div
+                    animate={{ scale: isCurrent ? 1.14 : 1 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                    className={`relative grid size-14 place-items-center rounded-full border transition-colors duration-300 ${
+                      isCompleted
+                        ? "border-teal-300 bg-gradient-to-br from-teal-400 to-emerald-600 text-slate-950 shadow-[0_0_25px_rgba(45,212,191,0.55)]"
+                        : "border-white/15 bg-[#0f2733] text-teal-200/80"
+                    }`}
+                  >
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="process-active-ring"
+                        className="absolute -inset-1.5 rounded-full border-2 border-teal-300/60"
+                        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                      />
+                    )}
+                    <Icon className="size-6" />
+                  </motion.div>
+                  <span className="mt-3 text-xs font-bold text-white/95 sm:text-sm">
+                    {step.label}
+                  </span>
+                  <span className="mt-1 text-[11px] text-teal-200/70 hidden sm:block">
+                    {step.detail}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Split Layout: LEFT = 3D Hackathon Prism Carousel | RIGHT = Experience & Education */}
+        <div
+          id="experience"
+          className="mt-20 grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1fr]"
+        >
+          {/* LEFT COLUMN: 3D Rotating Hackathon Prism (matching Hackathom demo ui.mp4) */}
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-primary">
+                <Trophy className="size-4" />
+                <span>Hackathons &amp; Competitions ({totalHacks})</span>
+              </div>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Drag or click to rotate
+              </span>
+            </div>
+
+            {totalHacks === 0 ? (
+              <div className="rounded-3xl border border-purple-100 dark:border-white/10 bg-white/80 dark:bg-white/5 p-10 text-center text-sm text-muted-foreground">
+                Add hackathon entries from the Admin Dashboard to showcase them here.
+              </div>
+            ) : (
+              <div className="relative flex flex-col items-center">
+                {/* 3D Prism Carousel Stage */}
+                <motion.div
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.12}
+                  onDragEnd={handlePrismDragEnd}
+                  className="relative flex h-[430px] w-full cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden touch-pan-y select-none"
+                  style={{ perspective: 1200, transformStyle: "preserve-3d" }}
+                >
+                  {hackathons.map((hack, idx) => {
+                    const offset = getOffset(idx);
+                    const absOffset = Math.abs(offset);
+                    if (absOffset > 2) return null;
+
+                    const isCenter = offset === 0;
+                    const x = offset === 0 ? 0 : offset * 145;
+                    const rotateY = offset === 0 ? 0 : offset > 0 ? -58 : 58;
+                    const scale = isCenter ? 1 : absOffset === 1 ? 0.84 : 0.68;
+                    const opacity = isCenter ? 1 : absOffset === 1 ? 0.9 : 0.55;
+                    const zIndex = 30 - absOffset * 10;
+                    const gradient = PRISM_GRADIENTS[idx % PRISM_GRADIENTS.length];
+
+                    return (
+                      <motion.div
+                        key={`${hack.title}-${idx}`}
+                        onClick={() => {
+                          if (!isCenter) {
+                            sound.click();
+                            setHackIndex(idx);
+                          }
+                        }}
+                        animate={{ x, rotateY, scale, opacity }}
+                        transition={{ type: "spring", stiffness: 230, damping: 24 }}
+                        style={{ zIndex, transformStyle: "preserve-3d" }}
+                        className={`absolute flex h-[390px] w-[290px] sm:w-[320px] flex-col justify-between rounded-[28px] border border-white/25 bg-gradient-to-br ${gradient} p-6 text-white shadow-[0_24px_60px_-15px_rgba(91,33,182,0.55)] ${
+                          isCenter ? "" : "cursor-pointer"
+                        }`}
+                      >
+                        {/* Top Pill + Uploaded Hackathon Image or Decorative Icon */}
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-full border border-white/20 bg-white/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                              Hackathon {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <span className="font-mono text-[10px] font-semibold text-white/75">
+                              {hack.period}
+                            </span>
+                          </div>
+
+                          {hack.image ? (
+                            <div className="mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/20 bg-black/30 shadow-md">
+                              <img
+                                src={hack.image}
+                                alt={hack.title}
+                                draggable={false}
+                                className="size-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="mt-5 inline-flex size-10 items-center justify-center rounded-xl bg-white/15 text-[#fde047]">
+                              <Sparkles className="size-5" />
+                            </div>
+                          )}
+
+                          <h3 className="mt-3 text-lg font-extrabold leading-snug tracking-tight text-white line-clamp-2">
+                            {hack.title}
+                          </h3>
+                          <p className="mt-0.5 text-xs font-semibold text-white/80">{hack.org}</p>
+                        </div>
+
+                        {/* Body & Highlight */}
+                        <div>
+                          <p className="line-clamp-4 text-xs leading-relaxed text-white/85">
+                            {hack.body}
+                          </p>
+
+                          {hack.highlight && (
+                            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-black/25 px-2.5 py-1 text-[11px] font-bold text-[#fde047]">
+                              <Trophy className="size-3 shrink-0" />
+                              <span className="truncate max-w-[230px]">{hack.highlight}</span>
+                            </div>
+                          )}
+
+                          {hack.live && (
+                            <div className="mt-3">
+                              <a
+                                href={hack.live}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-white underline-offset-4 hover:underline"
+                              >
+                                <span>View Deployment</span>
+                                <ArrowUpRight className="size-3.5" />
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+
+                {/* Prism Controls */}
+                {totalHacks > 1 && (
+                  <div className="mt-4 flex items-center justify-center gap-3">
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
+                      type="button"
+                      onClick={prevHack}
+                      aria-label="Previous hackathon"
+                      className="grid size-10 place-items-center rounded-xl border border-purple-200 dark:border-white/15 bg-white dark:bg-white/5 text-primary shadow-xs hover:bg-purple-50 dark:hover:bg-white/10"
                     >
-                      {e.status === "active" ? "● Active" : "✓ Completed"}
+                      <ArrowLeft className="size-4" />
+                    </motion.button>
+                    <span className="font-mono text-xs font-bold text-muted-foreground px-1">
+                      {hackIndex + 1} / {totalHacks}
                     </span>
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
+                      type="button"
+                      onClick={nextHack}
+                      aria-label="Next hackathon"
+                      className="grid size-10 place-items-center rounded-xl border border-purple-200 dark:border-white/15 bg-white dark:bg-white/5 text-primary shadow-xs hover:bg-purple-50 dark:hover:bg-white/10"
+                    >
+                      <ArrowRight className="size-4" />
+                    </motion.button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
-                    <span className="mono rounded-lg border border-border/80 bg-background/85 px-2 py-0.5 text-[10px] font-medium text-foreground backdrop-blur-md flex items-center gap-1">
-                      <Calendar className="size-3" /> {e.period}
+          {/* RIGHT COLUMN: Work Experience & Education */}
+          <div className="space-y-8">
+            {/* Work Experience */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-primary">
+                <Briefcase className="size-4" />
+                <span>Experience</span>
+              </div>
+
+              {workExperience.map((exp, idx) => (
+                <motion.div
+                  key={`${exp.title}-${idx}`}
+                  initial={{ opacity: 0, x: 24 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white/95 dark:bg-[#140c26]/90 p-5 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-extrabold text-foreground">{exp.title}</h3>
+                      <p className="text-xs font-semibold text-primary mt-0.5">{exp.org}</p>
+                    </div>
+                    <span className="rounded-full bg-purple-100 dark:bg-purple-500/20 px-3 py-1 font-mono text-[11px] font-bold text-purple-800 dark:text-purple-200">
+                      {exp.period}
                     </span>
                   </div>
 
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                      {e.title}
-                    </h3>
-                    <p className="mono text-xs font-medium text-primary/90 mt-0.5">
-                      {e.org}
-                    </p>
-                  </div>
-                </div>
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    {exp.body}
+                  </p>
 
-                {/* Content Body */}
-                <div className="flex flex-1 flex-col p-5 justify-between">
-                  <div>
-                    {/* Tags */}
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {e.tags?.map((t: string) => (
+                  {exp.tags && exp.tags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {exp.tags.map((t) => (
                         <span
                           key={t}
-                          className="mono rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[10px] text-muted-foreground"
+                          className="rounded-md bg-purple-50 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-purple-900 dark:text-purple-200"
                         >
-                          #{t}
+                          {t}
                         </span>
                       ))}
                     </div>
-
-                    {/* Description */}
-                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
-                      {e.body}
-                    </p>
-
-                    {/* Highlight Box */}
-                    {e.highlight && (
-                      <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber/30 bg-amber/5 p-3 text-xs text-amber font-medium">
-                        <Trophy className="mt-0.5 size-4 shrink-0 text-amber" />
-                        <span>{e.highlight}</span>
-                      </div>
-                    )}
-
-                    {/* Extra Detail */}
-                    {e.extra && (
-                      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground/80 line-clamp-2">
-                        <span className="mono text-primary">// details: </span>
-                        {e.extra}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Actions Footer */}
-                  <div className="mt-5 flex items-center justify-between border-t border-border/40 pt-4">
-                    <div className="flex items-center gap-2">
-                      {e.live && (
-                        <a
-                          href={e.live}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-                        >
-                          <ExternalLink className="size-3" /> Live Demo
-                        </a>
-                      )}
-                      {e.github && (
-                        <a
-                          href={e.github}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-secondary/50 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
-                        >
-                          <GithubIcon className="size-3" /> Repo
-                        </a>
-                      )}
-                    </div>
-
-                    <button
-                      onClick={() => setSelectedExp(e)}
-                      className="mono inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <Info className="size-3.5" /> Full Story
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </TiltCard>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* Experience Details Modal */}
-      {selectedExp && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
-          onClick={() => setSelectedExp(null)}
-        >
-          <div
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-border bg-card p-6 shadow-2xl sm:p-7"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setSelectedExp(null)}
-              className="absolute right-4 top-4 rounded-xl border border-border bg-secondary/80 p-1.5 text-muted-foreground hover:text-foreground"
-            >
-              <X className="size-4" />
-            </button>
-
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-1">
-              <span>{selectedExp.org}</span>
-              <span>•</span>
-              <span>{selectedExp.period}</span>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {selectedExp.title}
-            </h2>
-
-            {selectedExp.image && (
-              <img
-                src={selectedExp.image}
-                alt={selectedExp.title}
-                className="mt-4 aspect-video w-full rounded-2xl object-cover border border-border/50"
-              />
-            )}
-
-            <div className="mt-4 space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              <p>{selectedExp.body}</p>
-              {selectedExp.extra && <p className="text-foreground/90">{selectedExp.extra}</p>}
-            </div>
-
-            {selectedExp.highlight && (
-              <div className="mt-4 rounded-xl border border-amber/40 bg-amber/10 p-3.5 text-xs text-amber font-semibold flex items-center gap-2">
-                <Trophy className="size-4 shrink-0" />
-                <span>{selectedExp.highlight}</span>
-              </div>
-            )}
-
-            <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
-              <div className="flex items-center gap-2">
-                {selectedExp.live && (
-                  <a
-                    href={selectedExp.live}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
-                  >
-                    <ExternalLink className="size-3.5" /> Open Project Link
-                  </a>
-                )}
-                {selectedExp.github && (
-                  <a
-                    href={selectedExp.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary/80"
-                  >
-                    <GithubIcon className="size-3.5" /> Repository
-                  </a>
-                )}
-              </div>
+                  )}
+                </motion.div>
+              ))}
             </div>
           </div>
         </div>
-      )}
-    </Section>
+      </div>
+    </section>
   );
 }
