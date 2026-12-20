@@ -28,8 +28,11 @@ import {
   DEFAULT_ACHIEVEMENT_SETTINGS,
   DEFAULT_NOW_DATA,
   DEFAULT_CASE_STUDIES,
+  DEFAULT_IMPACT_STATS,
   getNowData,
   getCaseStudies,
+  getImpactStats,
+  type ImpactStatItem,
 } from "@/lib/supabase";
 import {
   projects as defaultProjects,
@@ -44,12 +47,19 @@ import {
 export function useDynamicBlogs() {
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
-    getBlogs().then((data) => {
-      setBlogs(data);
-      setLoading(false);
-    });
+    setError(null);
+    getBlogs()
+      .then((data) => {
+        setBlogs(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load blog posts.");
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -59,18 +69,25 @@ export function useDynamicBlogs() {
     return () => window.removeEventListener("portfolio_data_changed", handleUpdate);
   }, [reload]);
 
-  return { blogs, loading, reload };
+  return { blogs, loading, error, reload };
 }
 
 export function useDynamicProjects() {
   const [projects, setProjects] = useState<DynamicProject[]>(defaultProjects);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
-    getProjects().then((data) => {
-      setProjects(data);
-      setLoading(false);
-    });
+    setError(null);
+    getProjects()
+      .then((data) => {
+        setProjects(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load projects.");
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -80,7 +97,7 @@ export function useDynamicProjects() {
     return () => window.removeEventListener("portfolio_data_changed", handleUpdate);
   }, [reload]);
 
-  return { projects, loading, reload };
+  return { projects, loading, error, reload };
 }
 
 export function useDynamicSkills() {
@@ -366,3 +383,21 @@ export function useCaseStudies() {
 }
 
 
+
+
+export function useImpactStats(): ImpactStatItem[] {
+  const [impactStats, setImpactStats] = useState<ImpactStatItem[]>(DEFAULT_IMPACT_STATS);
+
+  useEffect(() => {
+    const reload = () => setImpactStats(getImpactStats());
+    reload();
+    window.addEventListener("portfolio_data_changed", reload);
+    window.addEventListener("storage", reload);
+    return () => {
+      window.removeEventListener("portfolio_data_changed", reload);
+      window.removeEventListener("storage", reload);
+    };
+  }, []);
+
+  return impactStats;
+}
