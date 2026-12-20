@@ -15,7 +15,9 @@ import {
   addGuestbookEntry,
   type GuestbookEntry,
 } from "@/lib/supabase";
-import { Section, SectionHeading } from "./Section";
+import { submitGuestbookEntryFn } from "@/functions/public-actions";
+import { guestbookEntrySchema } from "@/lib/validation/schemas";
+import { Section, SectionDivider, SectionEyebrow } from "./Section";
 import { Reveal } from "./Reveal";
 import { sound } from "@/lib/sound";
 import { toast } from "sonner";
@@ -28,7 +30,7 @@ export function Guestbook() {
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [message, setMessage] = useState("");
-  const [selectedColor, setSelectedColor] = useState(AVATAR_COLORS[0]);
+  const [selectedColor, setSelectedColor] = useState<string>(AVATAR_COLORS[0] ?? "#06b6d4");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -40,8 +42,15 @@ export function Guestbook() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) {
-      toast.error("Please provide both your name and message.");
+    const parsed = guestbookEntrySchema.safeParse({
+      name: name.trim(),
+      role: role.trim() || "Peer / Visitor",
+      message: message.trim(),
+      avatarColor: selectedColor,
+    });
+
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || "Please check your guestbook entry.");
       return;
     }
 
@@ -49,11 +58,12 @@ export function Guestbook() {
     sound.click();
 
     try {
+      await submitGuestbookEntryFn({ data: parsed.data });
       const updated = await addGuestbookEntry({
-        name: name.trim(),
-        role: role.trim() || "Peer / Visitor",
-        message: message.trim(),
-        avatarColor: selectedColor,
+        name: parsed.data.name,
+        role: parsed.data.role,
+        message: parsed.data.message,
+        avatarColor: parsed.data.avatarColor,
       });
 
       setEntries(updated);
@@ -63,8 +73,9 @@ export function Guestbook() {
       setIsOpen(false);
       sound.success();
       toast.success("Thank you! Your endorsement has been posted to the guestbook.");
-    } catch {
-      toast.error("Unable to submit entry. Please try again.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unable to submit entry. Please try again.";
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -72,11 +83,19 @@ export function Guestbook() {
 
   return (
     <Section id="guestbook">
-      <SectionHeading
-        eyebrow="COMMUNITY & ENDORSEMENTS"
-        title="Visitor & Recruiter Guestbook"
-        desc="A public wall of messages, endorsements, and well-wishes from mentors, colleagues, recruiters, and fellow engineers."
-      />
+      <div className="mb-12">
+        <SectionDivider tone="light" />
+      </div>
+      <div className="mx-auto mb-10 max-w-2xl text-center">
+        <SectionEyebrow index="09" label="Community & Endorsements" tone="light" className="mb-4" />
+        <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+          Engineers &amp; Recruiters{" "}
+          <span className="text-brand-gradient">Guestbook</span>
+        </h2>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+          A public wall of messages, endorsements, and well-wishes from mentors, colleagues, recruiters, and fellow engineers.
+        </p>
+      </div>
 
       {/* Header Action Bar */}
       <Reveal className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card/60 p-4 sm:p-5 backdrop-blur-md">
@@ -128,7 +147,9 @@ export function Guestbook() {
                           {item.name}
                         </h4>
                         {item.verified && (
-                          <BadgeCheck className="size-3.5 text-primary shrink-0" title="Verified Collaborator" />
+                          <span title="Verified Collaborator" className="inline-flex">
+                            <BadgeCheck className="size-3.5 text-primary shrink-0" aria-label="Verified Collaborator" />
+                          </span>
                         )}
                       </div>
                       <p className="text-[11px] text-muted-foreground font-medium line-clamp-1">

@@ -1,20 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Mail, MapPin, Phone, Send, Check, Copy, Loader2, AlertCircle, Sparkles, MessageSquare, Terminal } from "lucide-react";
+import { Mail, MapPin, Phone, Send, Check, Copy, Loader2 } from "lucide-react";
 import { profile } from "@/data/portfolio";
-import { Section, SectionHeading } from "./Section";
-import { Reveal } from "./Reveal";
-import { Magnetic } from "./Magnetic";
-import { GithubIcon, LinkedinIcon, FacebookIcon, WhatsappIcon } from "./BrandIcons";
 import { track } from "./analytics";
 import { sendDirectMessage } from "@/lib/supabase";
+import { submitContactMessageFn } from "@/functions/public-actions";
+import { contactMessageSchema } from "@/lib/validation/schemas";
 import { toast } from "sonner";
-
-const socials = [
-  { href: profile.github, label: "GitHub", Icon: GithubIcon },
-  { href: profile.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-  { href: profile.facebook, label: "Facebook", Icon: FacebookIcon },
-  { href: profile.whatsapp, label: "WhatsApp", Icon: WhatsappIcon },
-];
+import { SectionDivider, SectionEyebrow } from "./Section";
 
 const intentPills = [
   "Software Engineering Role",
@@ -22,8 +14,6 @@ const intentPills = [
   "Architecture Review",
   "General Inquiry",
 ];
-
-const FORMSPREE_READY = profile.formspreeId && profile.formspreeId !== "YOUR_FORM_ID";
 
 export function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -35,17 +25,10 @@ export function Contact() {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(key);
+      toast.success("Copied to clipboard");
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000);
     } catch {
-      // clipboard API unavailable
-    }
-  };
-
-  const handleIntentClick = (intent: string) => {
-    setSelectedIntent(intent);
-    if (!message || intentPills.some((p) => message.startsWith(`[${p}]`))) {
-      const cleanMsg = message.replace(/^\[.*?\]\s*/, "");
-      setMessage(`[${intent}] ${cleanMsg}`);
+      // clipboard unavailable
     }
   };
 
@@ -54,293 +37,210 @@ export function Contact() {
     const form = e.currentTarget;
     const fd = new FormData(form);
 
-    // Honeypot
-    if (fd.get("_gotcha")) return;
+    const parsed = contactMessageSchema.safeParse({
+      name: (fd.get("name") as string)?.trim() || "Visitor",
+      email: (fd.get("email") as string)?.trim() || "",
+      topic: selectedIntent,
+      message: message.trim(),
+      gotcha: (fd.get("_gotcha") as string) || "",
+    });
 
-    const senderName = (fd.get("name") as string)?.trim() || "Visitor";
-    const senderEmail = (fd.get("email") as string)?.trim() || "";
-    const brief = message.trim();
-
-    if (!senderEmail || !brief) {
-      toast.error("Please provide both your email and a message brief.");
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || "Please check your form inputs.");
       return;
     }
 
     setStatus("sending");
     try {
-      // 1. Save directly into Farhad's dashboard
-      await sendDirectMessage({
-        name: senderName,
-        email: senderEmail,
-        message: brief,
-        topic: selectedIntent,
-      });
+      const result = await submitContactMessageFn({ data: parsed.data });
 
-      // 2. Dispatch to Formspree if configured
-      if (FORMSPREE_READY) {
-        try {
-          await fetch(`https://formspree.io/f/${profile.formspreeId}`, {
-            method: "POST",
-            headers: { Accept: "application/json" },
-            body: fd,
-          });
-        } catch (err) {
-          console.warn("Formspree forward error:", err);
-        }
+      if (result.persistedTo === "client-fallback") {
+        await sendDirectMessage({
+          name: parsed.data.name,
+          email: parsed.data.email,
+          message: parsed.data.message,
+          topic: parsed.data.topic,
+        });
       }
 
       setStatus("sent");
-      track("contact_form_submit", { method: "dashboard_direct" });
+      track("contact_form_submit", { method: result.persistedTo });
       toast.success("Message dispatched! Delivered directly to Farhad's dashboard.");
       form.reset();
       setMessage("");
     } catch (err) {
       console.error(err);
       setStatus("error");
-      toast.error("Could not transmit message. Please try again.");
+      toast.error(err instanceof Error ? err.message : "Could not transmit message.");
     } finally {
       setTimeout(() => setStatus("idle"), 4500);
     }
   };
 
   return (
-    <Section id="contact" className="overflow-hidden">
-      {/* Ambient background glow */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div
-          className="absolute left-1/2 top-1/3 size-[560px] -translate-x-1/2 rounded-full opacity-20 blur-[140px]"
-          style={{ background: "var(--gradient-brand)" }}
-        />
-        <div className="absolute inset-0 grid-bg opacity-30" />
+    <section id="contact" className="bg-ice-grid relative py-24 sm:py-32">
+      <div className="absolute top-0 inset-x-0">
+        <SectionDivider tone="light" />
       </div>
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-2xl text-center">
+          <SectionEyebrow index="10" label="Direct Engineering Pipeline" tone="light" />
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            Let&apos;s Build <span className="text-brand-gradient">Something Great</span>
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            Available for full-time Software Engineering roles, contract builds, and technical collaboration.
+          </p>
+        </div>
 
-      <SectionHeading
-        eyebrow="DIRECT ENGINEERING PIPELINE"
-        title="Initiate Contact & Collaboration"
-        desc="Available for Software Engineering roles, contract architecture, and high-performance product builds."
-      />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]">
-        {/* Left Column: Direct Channels & Status */}
-        <Reveal className="space-y-4">
-          {/* Availability Status Card */}
-          <div className="panel rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-card p-5 backdrop-blur-md shadow-md">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                Current Availability
-              </span>
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          {/* Left: Direct Channels */}
+          <div className="space-y-4">
+            <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-white to-white dark:from-emerald-500/15 dark:via-[#140c26] dark:to-[#140c26] p-6 shadow-md">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Open for SWE Roles &amp; Contracts</span>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                Based in Bangladesh (UTC+6), experienced in remote asynchronous engineering workflows. Typical response time: &lt; 4 hours.
+              </p>
             </div>
-            <h4 className="text-base font-bold text-foreground">
-              Open for Full-Time SWE Roles &amp; Contracts
-            </h4>
-            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-              Based in Bangladesh (UTC+6) with reliable high-speed infrastructure. Experienced in remote &amp; asynchronous workflows.
-            </p>
-            <div className="mt-3 flex items-center justify-between text-[11px] mono text-muted-foreground border-t border-border/40 pt-2.5">
-              <span>Response SLA:</span>
-              <span className="text-primary font-semibold">&lt; 4 Hours</span>
-            </div>
-          </div>
 
-          {/* Contact Methods */}
-          {[
-            {
-              Icon: Mail,
-              label: "Primary Email",
-              value: profile.email,
-              href: `mailto:${profile.email}`,
-              copyKey: "email",
-            },
-            {
-              Icon: Phone,
-              label: "Direct Phone",
-              value: profile.phone,
-              href: `tel:${profile.phone.replace(/\s/g, "")}`,
-              copyKey: "phone",
-            },
-            {
-              Icon: MapPin,
-              label: "Engineering Location",
-              value: profile.location,
-            },
-          ].map(({ Icon: I, label, value, href, copyKey }) => (
-            <div
-              key={label}
-              className="panel flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card/75 p-4 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:bg-card/95"
-            >
-              <a
-                href={href}
-                className={`flex min-w-0 flex-1 items-center gap-3.5 ${href ? "" : "pointer-events-none"}`}
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-secondary text-primary shadow-sm">
-                  <I className="size-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="mono text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                    {label}
-                  </p>
-                  <p className="truncate text-xs sm:text-sm font-semibold text-foreground mt-0.5">
-                    {value}
-                  </p>
-                </div>
-              </a>
-
-              {copyKey && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    copy(value, copyKey);
-                  }}
-                  aria-label={`Copy ${label.toLowerCase()}`}
-                  className="mono grid shrink-0 size-8 place-items-center rounded-lg border border-border bg-secondary/50 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            {[
+              { key: "email", label: "Primary Email", value: profile.email, Icon: Mail },
+              { key: "phone", label: "Phone / WhatsApp", value: profile.phone, Icon: Phone },
+              { key: "location", label: "Location", value: profile.location, Icon: MapPin },
+            ].map((item) => {
+              const Icon = item.Icon;
+              return (
+                <div
+                  key={item.key}
+                  className="flex items-center justify-between rounded-2xl border border-purple-100 dark:border-white/10 bg-white/95 dark:bg-[#140c26]/90 p-4 shadow-sm"
                 >
-                  {copied === copyKey ? (
-                    <Check className="size-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="size-3.5" />
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 place-items-center rounded-xl bg-purple-100 dark:bg-purple-500/20 text-primary">
+                      <Icon className="size-4" />
+                    </span>
+                    <div>
+                      <div className="text-[11px] font-semibold text-muted-foreground">{item.label}</div>
+                      <div className="text-sm font-bold text-foreground">{item.value}</div>
+                    </div>
+                  </div>
+                  {item.key !== "location" && (
+                    <button
+                      type="button"
+                      onClick={() => copy(item.value, item.key)}
+                      aria-label={`Copy ${item.label}`}
+                      className="rounded-lg border border-purple-100 dark:border-white/10 p-2 text-muted-foreground hover:text-foreground"
+                    >
+                      {copied === item.key ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4" />}
+                    </button>
                   )}
-                </button>
-              )}
-            </div>
-          ))}
-
-          {/* Social Links */}
-          <div className="panel rounded-2xl border border-border/80 bg-card/75 p-5 backdrop-blur-sm">
-            <p className="mono mb-3 text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-              Direct Engineering Profiles
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              {socials.map(({ href, label, Icon: I }) => (
-                <Magnetic key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={label}
-                    className="flex items-center gap-2 rounded-xl border border-border/80 bg-secondary/40 px-3.5 py-2 text-xs font-medium text-foreground transition-all hover:border-primary/50 hover:bg-secondary hover:text-primary hover:shadow-[var(--glow-cyan)]"
-                  >
-                    <I className="size-3.5" />
-                    <span>{label}</span>
-                  </a>
-                </Magnetic>
-              ))}
-            </div>
+                </div>
+              );
+            })}
           </div>
-        </Reveal>
 
-        {/* Right Column: Contact Terminal Form */}
-        <Reveal delay={0.08}>
+          {/* Right: Validated Contact Form */}
           <form
             onSubmit={onSubmit}
-            className="panel relative space-y-4 rounded-3xl border border-border/80 bg-card/85 p-6 sm:p-8 backdrop-blur-md shadow-2xl"
+            className="relative overflow-hidden rounded-3xl border border-purple-100 dark:border-white/10 bg-white/95 dark:bg-[#140c26]/95 p-6 sm:p-8 shadow-xl space-y-5"
           >
-            {/* Honeypot */}
-            <input
-              type="text"
-              name="_gotcha"
-              tabIndex={-1}
-              autoComplete="off"
-              className="absolute -left-[9999px] size-px opacity-0"
-              aria-hidden="true"
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400"
             />
+            <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
-            {/* Inquire Intent Selector */}
             <div>
-              <span className="mono mb-2 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                Inquiry Topic
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {intentPills.map((pill) => (
+              <label className="block text-xs font-bold text-foreground mb-2">Inquiry Topic</label>
+              <div className="flex flex-wrap gap-2">
+                {intentPills.map((intent) => (
                   <button
-                    key={pill}
+                    key={intent}
                     type="button"
-                    onClick={() => handleIntentClick(pill)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                      selectedIntent === pill
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "border border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    onClick={() => setSelectedIntent(intent)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                      selectedIntent === intent
+                        ? "btn-brand-gradient"
+                        : "bg-purple-50 dark:bg-white/5 text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {pill}
+                    {intent}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 pt-1">
-              <Field name="name" label="Your Name / Organization" placeholder="e.g. Alex Rivera · Tech Corp" />
-              <Field name="email" label="Contact Email" type="email" placeholder="alex@company.com" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className="block text-xs font-bold text-foreground mb-1.5">
+                  Your Name *
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Alex Morgan"
+                  className="w-full rounded-xl border border-purple-100 dark:border-white/15 bg-purple-50/40 dark:bg-white/5 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="contact-email" className="block text-xs font-bold text-foreground mb-1.5">
+                  Email Address *
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="alex@company.com"
+                  className="w-full rounded-xl border border-purple-100 dark:border-white/15 bg-purple-50/40 dark:bg-white/5 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
             </div>
 
-            <label className="block">
-              <span className="mono mb-1.5 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-                Project / Role Brief
-              </span>
+            <div>
+              <label htmlFor="contact-message" className="block text-xs font-bold text-foreground mb-1.5">
+                Message Brief *
+              </label>
               <textarea
-                name="message"
+                id="contact-message"
+                rows={4}
                 required
-                rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Share details about the role, project scope, tech stack, or problem to solve..."
-                className="w-full resize-none rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+                placeholder="Tell me about the role, project scope, or architecture challenge..."
+                className="w-full rounded-xl border border-purple-100 dark:border-white/15 bg-purple-50/40 dark:bg-white/5 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none resize-none"
               />
-            </label>
+            </div>
 
-            <Magnetic>
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:brightness-110 disabled:opacity-60 disabled:hover:scale-100"
-                style={{ background: "var(--gradient-brand)" }}
-              >
-                {status === "sending" && <Loader2 className="size-4 animate-spin" />}
-                {status === "sent" && <Check className="size-4 text-emerald-300" />}
-                {status === "error" && <AlertCircle className="size-4" />}
-                {status === "idle" && <Send className="size-4" />}
-                {status === "sending" && "Dispatching to Dashboard..."}
-                {status === "sent" && "Delivered to Farhad's Dashboard!"}
-                {status === "error" && "Delivery Failed — Please Try Again"}
-                {status === "idle" && "Transmit Message"}
-              </button>
-            </Magnetic>
-
-            <p className="mono text-center text-[10px] text-muted-foreground flex items-center justify-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Direct transmission to Farhad's live dashboard &amp; {profile.email}
-            </p>
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="btn-brand-gradient w-full inline-flex items-center justify-center gap-2 rounded-full py-3 text-sm font-bold disabled:opacity-60"
+            >
+              {status === "sending" ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Sending...</span>
+                </>
+              ) : status === "sent" ? (
+                <>
+                  <Check className="size-4" />
+                  <span>Message Dispatched</span>
+                </>
+              ) : (
+                <>
+                  <Send className="size-4" />
+                  <span>Send Message</span>
+                </>
+              )}
+            </button>
           </form>
-        </Reveal>
+        </div>
       </div>
-    </Section>
-  );
-}
-
-function Field({
-  name,
-  label,
-  type = "text",
-  placeholder,
-}: {
-  name: string;
-  label: string;
-  type?: string;
-  placeholder?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="mono mb-1.5 block text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-        {label}
-      </span>
-      <input
-        name={name}
-        type={type}
-        required
-        placeholder={placeholder}
-        className="w-full rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
-      />
-    </label>
+    </section>
   );
 }
