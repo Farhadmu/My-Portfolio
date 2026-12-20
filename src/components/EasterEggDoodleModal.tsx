@@ -60,8 +60,10 @@ export function EasterEggDoodleModal({ isOpen, onClose }: EasterEggDoodleModalPr
     setHasDoodled(true);
 
     const rect = canvas.getBoundingClientRect();
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+    const touch = "touches" in e ? e.touches[0] : undefined;
+    if ("touches" in e && !touch) return;
+    const clientX = touch ? touch.clientX : (e as React.MouseEvent<HTMLCanvasElement>).clientX;
+    const clientY = touch ? touch.clientY : (e as React.MouseEvent<HTMLCanvasElement>).clientY;
 
     ctx.beginPath();
     ctx.moveTo(clientX - rect.left, clientY - rect.top);
@@ -75,8 +77,10 @@ export function EasterEggDoodleModal({ isOpen, onClose }: EasterEggDoodleModalPr
     if (!ctx) return;
 
     const rect = canvas.getBoundingClientRect();
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+    const touch = "touches" in e ? e.touches[0] : undefined;
+    if ("touches" in e && !touch) return;
+    const clientX = touch ? touch.clientX : (e as React.MouseEvent<HTMLCanvasElement>).clientX;
+    const clientY = touch ? touch.clientY : (e as React.MouseEvent<HTMLCanvasElement>).clientY;
 
     ctx.strokeStyle = penColor;
     ctx.lineWidth = 2.8;

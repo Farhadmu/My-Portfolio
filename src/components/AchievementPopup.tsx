@@ -246,6 +246,7 @@ export function AchievementPopup() {
         return () => clearTimeout(stampTimer);
       }
     }
+    return undefined;
   }, [currentIndex, isStarted, isFinished, currentItem, settings.soundEnabled]);
 
   // Tick timer for current card
@@ -428,7 +429,7 @@ export function AchievementPopup() {
                   >
                     <AchievementIcon
                       type={currentItem.type}
-                      iconType={currentItem.iconType}
+                      {...(currentItem.iconType ? { iconType: currentItem.iconType } : {})}
                       className="size-3"
                     />
                     {currentItem.type}
@@ -543,7 +544,11 @@ function AchievementModal({
         <DialogHeader className="text-left space-y-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded border border-slate-900 dark:border-slate-600 bg-amber-200 dark:bg-amber-900/60 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-slate-900 dark:text-slate-100 shadow-[1px_1px_0px_#0f172a]">
-              <AchievementIcon type={item.type} iconType={item.iconType} className="size-3.5" />
+              <AchievementIcon
+                type={item.type}
+                {...(item.iconType ? { iconType: item.iconType } : {})}
+                className="size-3.5"
+              />
               {item.type}
             </span>
             <span className="font-mono text-xs text-muted-foreground font-semibold">
@@ -574,7 +579,11 @@ function AchievementModal({
           </div>
         ) : (
           <div className="my-2 flex h-24 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-amber-50/50 dark:bg-amber-950/20 p-4 text-center">
-            <AchievementIcon type={item.type} iconType={item.iconType} className="size-10 text-amber-600/60 dark:text-amber-400/60" />
+            <AchievementIcon
+              type={item.type}
+              {...(item.iconType ? { iconType: item.iconType } : {})}
+              className="size-10 text-amber-600/60 dark:text-amber-400/60"
+            />
           </div>
         )}
 

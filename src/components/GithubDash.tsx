@@ -224,7 +224,8 @@ export function GithubDash() {
         const nextIndex = historyIndex + 1;
         if (nextIndex < commandHistory.length) {
           setHistoryIndex(nextIndex);
-          setCommandInput(commandHistory[commandHistory.length - 1 - nextIndex]);
+          const item = commandHistory[commandHistory.length - 1 - nextIndex];
+          if (item !== undefined) setCommandInput(item);
         }
       }
     } else if (e.key === "ArrowDown") {
@@ -232,7 +233,8 @@ export function GithubDash() {
       if (historyIndex > 0) {
         const nextIndex = historyIndex - 1;
         setHistoryIndex(nextIndex);
-        setCommandInput(commandHistory[commandHistory.length - 1 - nextIndex]);
+        const item = commandHistory[commandHistory.length - 1 - nextIndex];
+        if (item !== undefined) setCommandInput(item);
       } else if (historyIndex === 0) {
         setHistoryIndex(-1);
         setCommandInput("");

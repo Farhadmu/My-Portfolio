@@ -145,7 +145,7 @@ export function Corkboard() {
                   className="group relative cursor-grab rounded-lg border-2 border-slate-900 dark:border-slate-700 bg-[#fffdf7] dark:bg-slate-900 p-5 shadow-[4px_4px_0px_#0f172a] dark:shadow-[4px_4px_0px_#000] transition-shadow hover:shadow-[7px_7px_0px_#0f172a]"
                 >
                   {/* Push Pin */}
-                  <PushPin color={pinColor} />
+                  <PushPin color={pinColor ?? "blue"} />
 
                   {/* Stamp Badge (e.g. 6th!, Champion) */}
                   {item.stampText && (

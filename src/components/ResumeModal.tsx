@@ -17,6 +17,7 @@ import {
   Phone,
   MapPin,
   CheckCircle2,
+  FileText,
 } from "lucide-react";
 import { profile, stats, skillGroups, projects, education, experience } from "@/data/portfolio";
 import { sound } from "@/lib/sound";
@@ -349,18 +350,19 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 <div className="space-y-3">
                   {education.map((edu, idx) => (
                     <div
-                      key={`${edu.degree}-${idx}`}
+                      key={`${edu.title}-${idx}`}
                       className="rounded-xl border border-border/50 bg-secondary/20 p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1">
-                        <h4 className="text-sm font-bold text-foreground">{edu.degree}</h4>
-                        <span className="mono text-xs font-semibold text-primary">{edu.period}</span>
+                        <h4 className="text-sm font-bold text-foreground">{edu.title}</h4>
+                        <span className="mono text-xs font-semibold text-primary">{edu.year}</span>
                       </div>
                       <p className="text-xs font-medium text-muted-foreground mt-0.5">
-                        {edu.school} · {edu.score}
+                        {edu.org}
+                        {"highlight" in edu && edu.highlight ? ` · ${edu.highlight}` : ""}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                        {edu.details}
+                        {edu.body}
                       </p>
                     </div>
                   ))}

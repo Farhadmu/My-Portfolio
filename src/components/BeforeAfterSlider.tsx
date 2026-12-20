@@ -33,7 +33,8 @@ export function BeforeAfterSlider({
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
       if (!isDragging) return;
-      handleMove(e.touches[0].clientX);
+      const touch = e.touches[0];
+      if (touch) handleMove(touch.clientX);
     },
     [isDragging, handleMove]
   );
