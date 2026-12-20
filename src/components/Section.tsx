@@ -1,5 +1,48 @@
 import React from "react";
 
+export function SectionEyebrow({
+  index,
+  label,
+  tone = "light",
+  className = "",
+}: {
+  index?: string;
+  label: string;
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const isDark = tone === "dark";
+  return (
+    <div
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono font-bold uppercase tracking-[0.2em] backdrop-blur-md ${
+        isDark
+          ? "border-purple-300/25 bg-white/10 text-purple-100 shadow-[0_0_24px_rgba(168,85,247,0.22)]"
+          : "border-purple-200/90 dark:border-purple-500/30 bg-white/85 dark:bg-white/5 text-violet-700 dark:text-purple-200 shadow-sm"
+      } ${className}`}
+    >
+      <span className="size-1.5 rounded-full bg-fuchsia-500 animate-pulse" />
+      {index && (
+        <span className={isDark ? "text-amber-300" : "text-fuchsia-600 dark:text-amber-300"}>
+          {index}
+        </span>
+      )}
+      {index && <span className="opacity-40">//</span>}
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function SectionDivider({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none mx-auto h-px w-full max-w-5xl bg-gradient-to-r from-transparent ${
+        tone === "dark" ? "via-fuchsia-400/35" : "via-purple-400/30 dark:via-purple-500/25"
+      } to-transparent`}
+    />
+  );
+}
+
 export function SectionHeading({
   eyebrow,
   title,
