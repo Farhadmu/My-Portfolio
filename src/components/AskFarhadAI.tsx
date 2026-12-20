@@ -54,6 +54,12 @@ export function AskFarhadAI() {
   };
 
   useEffect(() => {
+    const onOpenAI = () => setIsOpen(true);
+    window.addEventListener("open_farhad_ai", onOpenAI);
+    return () => window.removeEventListener("open_farhad_ai", onOpenAI);
+  }, []);
+
+  useEffect(() => {
     if (isOpen) {
       scrollToBottom();
       setTimeout(() => inputRef.current?.focus(), 150);
@@ -191,7 +197,7 @@ export function AskFarhadAI() {
         id: (Date.now() + 1).toString(),
         sender: "ai",
         text: response.text,
-        links: response.links,
+        ...(response.links ? { links: response.links } : {}),
         timestamp: "Just now",
       };
       setMessages((prev) => [...prev, aiMsg]);
