@@ -407,8 +407,8 @@ export const DEFAULT_ACHIEVEMENT_SETTINGS: AchievementSettings = {
 };
 
 // Check for Supabase env credentials
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
+const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] || "";
+const supabaseAnonKey = import.meta.env["VITE_SUPABASE_ANON_KEY"] || "";
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -944,8 +944,9 @@ export const getBlogs = async (): Promise<BlogPost[]> => {
     if (raw) {
       try {
         const parsed: BlogPost[] = JSON.parse(raw);
-        if (parsed.length > 0 && parsed[0].id === "blog-1" && !parsed[0].videoUrl) {
-          parsed[0].videoUrl = "https://www.youtube.com/watch?v=wm5gMKuwSYk";
+        const firstPost = parsed[0];
+        if (firstPost && firstPost.id === "blog-1" && !firstPost.videoUrl) {
+          firstPost.videoUrl = "https://www.youtube.com/watch?v=wm5gMKuwSYk";
           localStorage.setItem(STORAGE_KEYS.BLOGS, JSON.stringify(parsed));
         }
         return parsed;
@@ -960,7 +961,11 @@ export const getBlogs = async (): Promise<BlogPost[]> => {
 };
 
 export const saveBlog = async (
-  blog: Omit<BlogPost, "id" | "createdAt" | "likes"> & { id?: string; likes?: number }
+  blog: Omit<BlogPost, "id" | "createdAt" | "likes" | "slug"> & {
+    id?: string;
+    likes?: number;
+    slug?: string;
+  }
 ): Promise<BlogPost> => {
   const currentBlogs = await getBlogs();
   const id = blog.id || `blog-${Date.now()}`;
@@ -978,8 +983,8 @@ export const saveBlog = async (
     title: blog.title,
     excerpt: blog.excerpt,
     content: blog.content,
-    coverImage: blog.coverImage,
-    videoUrl: blog.videoUrl,
+    ...(blog.coverImage !== undefined ? { coverImage: blog.coverImage } : {}),
+    ...(blog.videoUrl !== undefined ? { videoUrl: blog.videoUrl } : {}),
     category: blog.category || "Tech",
     tags: blog.tags || [],
     authorName: blog.authorName || profile.name,
@@ -989,12 +994,16 @@ export const saveBlog = async (
       blog.readTime ||
       `${Math.max(1, Math.ceil(blog.content.split(/\s+/).length / 180))} min read`,
     likes: existing ? existing.likes : blog.likes || 0,
-    reactions: existing?.reactions,
+    ...(existing?.reactions ? { reactions: existing.reactions } : {}),
     comments: existing?.comments || [],
     featured: blog.featured ?? false,
     published: blog.published ?? true,
     status: blog.status || existing?.status || "published",
-    publishAt: blog.publishAt || existing?.publishAt,
+    ...(blog.publishAt
+      ? { publishAt: blog.publishAt }
+      : existing?.publishAt
+        ? { publishAt: existing.publishAt }
+        : {}),
     views: existing?.views ?? blog.views ?? 0,
     claps: existing?.claps ?? blog.claps ?? 0,
     metaTitle: blog.metaTitle || existing?.metaTitle || blog.title,
@@ -1610,7 +1619,7 @@ export const addGuestbookEntry = async (entry: Omit<GuestbookEntry, "id" | "crea
   const newEntry: GuestbookEntry = {
     ...entry,
     id: `gb-${Date.now()}`,
-    createdAt: new Date().toISOString().split("T")[0],
+    createdAt: new Date().toISOString().split("T")[0] ?? new Date().toISOString(),
     verified: false,
   };
   const updated = [newEntry, ...current];
@@ -1723,7 +1732,11 @@ export const saveAchievement = async (item: AchievementItem): Promise<Achievemen
   }
 
   const id = item.id || `ach-${Date.now()}`;
-  const processedItem: AchievementItem = { ...item, id, image: finalImage };
+  const processedItem: AchievementItem = {
+    ...item,
+    id,
+    ...(finalImage !== undefined ? { image: finalImage } : {}),
+  };
   const exists = current.some((a) => a.id === id);
   const updated = exists
     ? current.map((a) => (a.id === id ? processedItem : a))
@@ -1882,4 +1895,66 @@ export const resetPortfolioData = () => {
     memoryCaseStudiesCache = null;
     triggerDataUpdate();
   }
+};
+
+
+// ==========================================
+// 14. IMPACT STATS API (4 Highlight Cards)
+// ==========================================
+export interface ImpactStatItem {
+  id: string;
+  value: string;
+  title: string;
+  sub: string;
+}
+
+export const DEFAULT_IMPACT_STATS: ImpactStatItem[] = [
+  {
+    id: "stat-1",
+    value: "10+",
+    title: "Shipped Production Apps",
+    sub: "Full-stack React, Next.js & Node.js",
+  },
+  {
+    id: "stat-2",
+    value: "6th",
+    title: "SUST CSE Carnival 2026",
+    sub: "Out of 700+ national teams",
+  },
+  {
+    id: "stat-3",
+    value: "500+",
+    title: "DSA & CP Problems",
+    sub: "C++, Graphs, DP & Algorithms",
+  },
+  {
+    id: "stat-4",
+    value: "99%",
+    title: "Core Web Vitals Focus",
+    sub: "Accessible, tested & responsive",
+  },
+];
+
+const IMPACT_STATS_KEY = "farhad_portfolio_impact_stats";
+
+export const getImpactStats = (): ImpactStatItem[] => {
+  if (typeof window === "undefined") return DEFAULT_IMPACT_STATS;
+  try {
+    const raw = localStorage.getItem(IMPACT_STATS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return DEFAULT_IMPACT_STATS;
+};
+
+export const saveImpactStats = (statsList: ImpactStatItem[]): ImpactStatItem[] => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem(IMPACT_STATS_KEY, JSON.stringify(statsList));
+    triggerDataUpdate();
+  }
+  return statsList;
 };
