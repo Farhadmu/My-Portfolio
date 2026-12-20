@@ -220,8 +220,9 @@ export function NowManager() {
                     type="text"
                     value={item.title}
                     onChange={(e) => {
-                      const updated = [...data.building];
-                      updated[idx].title = e.target.value;
+                      const updated = data.building.map((b, i) =>
+                        i === idx ? { ...b, title: e.target.value } : b
+                      );
                       setData({ ...data, building: updated });
                     }}
                     placeholder="Project Title"
@@ -230,8 +231,10 @@ export function NowManager() {
                   <select
                     value={item.status || "active"}
                     onChange={(e) => {
-                      const updated = [...data.building];
-                      updated[idx].status = e.target.value as any;
+                      const nextStatus = e.target.value as NonNullable<typeof item.status>;
+                      const updated = data.building.map((b, i) =>
+                        i === idx ? { ...b, status: nextStatus } : b
+                      );
                       setData({ ...data, building: updated });
                     }}
                     className="rounded-lg border border-border bg-secondary/50 px-2.5 py-1.5 text-xs font-mono font-bold text-foreground focus:border-primary focus:outline-none"
@@ -252,8 +255,9 @@ export function NowManager() {
                   rows={2}
                   value={item.note}
                   onChange={(e) => {
-                    const updated = [...data.building];
-                    updated[idx].note = e.target.value;
+                    const updated = data.building.map((b, i) =>
+                      i === idx ? { ...b, note: e.target.value } : b
+                    );
                     setData({ ...data, building: updated });
                   }}
                   placeholder="Notes about what is being engineered..."
@@ -290,8 +294,9 @@ export function NowManager() {
                     type="text"
                     value={item.title}
                     onChange={(e) => {
-                      const updated = [...data.learning];
-                      updated[idx].title = e.target.value;
+                      const updated = data.learning.map((l, i) =>
+                        i === idx ? { ...l, title: e.target.value } : l
+                      );
                       setData({ ...data, learning: updated });
                     }}
                     placeholder="Topic / Technology"
@@ -301,8 +306,9 @@ export function NowManager() {
                     type="text"
                     value={item.tag || ""}
                     onChange={(e) => {
-                      const updated = [...data.learning];
-                      updated[idx].tag = e.target.value;
+                      const updated = data.learning.map((l, i) =>
+                        i === idx ? { ...l, tag: e.target.value } : l
+                      );
                       setData({ ...data, learning: updated });
                     }}
                     placeholder="Tag (e.g. Systems)"
@@ -320,8 +326,9 @@ export function NowManager() {
                   rows={2}
                   value={item.note}
                   onChange={(e) => {
-                    const updated = [...data.learning];
-                    updated[idx].note = e.target.value;
+                    const updated = data.learning.map((l, i) =>
+                      i === idx ? { ...l, note: e.target.value } : l
+                    );
                     setData({ ...data, learning: updated });
                   }}
                   placeholder="Notes about concepts being explored..."
@@ -358,8 +365,9 @@ export function NowManager() {
                     type="text"
                     value={item.title}
                     onChange={(e) => {
-                      const updated = [...data.reading];
-                      updated[idx].title = e.target.value;
+                      const updated = data.reading.map((r, i) =>
+                        i === idx ? { ...r, title: e.target.value } : r
+                      );
                       setData({ ...data, reading: updated });
                     }}
                     placeholder="Book / Paper Title"
@@ -369,8 +377,9 @@ export function NowManager() {
                     type="text"
                     value={item.author}
                     onChange={(e) => {
-                      const updated = [...data.reading];
-                      updated[idx].author = e.target.value;
+                      const updated = data.reading.map((r, i) =>
+                        i === idx ? { ...r, author: e.target.value } : r
+                      );
                       setData({ ...data, reading: updated });
                     }}
                     placeholder="Author"
@@ -388,8 +397,9 @@ export function NowManager() {
                   rows={2}
                   value={item.note}
                   onChange={(e) => {
-                    const updated = [...data.reading];
-                    updated[idx].note = e.target.value;
+                    const updated = data.reading.map((r, i) =>
+                      i === idx ? { ...r, note: e.target.value } : r
+                    );
                     setData({ ...data, reading: updated });
                   }}
                   placeholder="Notes, key takeaway or chapter progress..."

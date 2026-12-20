@@ -21,15 +21,16 @@ import { toast } from "sonner";
 export function CaseStudiesManager() {
   const [studies, setStudies] = useState<CaseStudy[]>(DEFAULT_CASE_STUDIES);
   const [selectedSlug, setSelectedSlug] = useState<string>("keenkeeper");
-  const [form, setForm] = useState<CaseStudy>(DEFAULT_CASE_STUDIES[0]);
+  const [form, setForm] = useState<CaseStudy>(() => DEFAULT_CASE_STUDIES[0]!);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     getCaseStudies().then((res) => {
       setStudies(res);
-      if (res.length > 0) {
-        setForm(res[0]);
-        setSelectedSlug(res[0].slug);
+      const first = res[0];
+      if (first) {
+        setForm(first);
+        setSelectedSlug(first.slug);
       }
     });
   }, []);

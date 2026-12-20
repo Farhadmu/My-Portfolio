@@ -1,32 +1,38 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { profile } from "@/data/portfolio";
 import { Navbar } from "@/components/Navbar";
-import { ScrollProgress } from "@/components/Chrome";
 import { Hero } from "@/components/Hero";
+import { ArchitectureFlow } from "@/components/ArchitectureFlow";
+import { ScrollStackWheel } from "@/components/ScrollStackWheel";
 import { About } from "@/components/About";
-import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
 import { Education } from "@/components/Education";
 import { Experience } from "@/components/Experience";
+import { Skills } from "@/components/Skills";
 import { Credibility } from "@/components/Credibility";
-import { GithubDash } from "@/components/GithubDash";
-import { LiveActivity } from "@/components/LiveActivity";
-import { Services } from "@/components/Services";
 import { Guestbook } from "@/components/Guestbook";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
-import { CommandPalette } from "@/components/CommandPalette";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
-import { ResumeModal } from "@/components/ResumeModal";
-import { MessageModal } from "@/components/MessageModal";
-import { AskFarhadAI } from "@/components/AskFarhadAI";
-import { AchievementPopup } from "@/components/AchievementPopup";
-import { Corkboard } from "@/components/Corkboard";
-import { NowSection } from "@/components/NowSection";
-import { useHomeSectionsConfig } from "@/hooks/usePortfolioData";
 
-const title = "Md. Farhadul Islam — Software Engineer & Builder";
+const CommandPalette = lazy(() =>
+  import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })),
+);
+const AskFarhadAI = lazy(() =>
+  import("@/components/AskFarhadAI").then((m) => ({ default: m.AskFarhadAI })),
+);
+const ResumeModal = lazy(() =>
+  import("@/components/ResumeModal").then((m) => ({ default: m.ResumeModal })),
+);
+const MessageModal = lazy(() =>
+  import("@/components/MessageModal").then((m) => ({ default: m.MessageModal })),
+);
+const RoamingRobot = lazy(() =>
+  import("@/components/RoamingRobot").then((m) => ({ default: m.RoamingRobot })),
+);
+
+const title = "Md. Farhadul Islam — Software Engineer & Full-Stack Builder";
 const description =
   "Portfolio of Md. Farhadul Islam, Computer Science & Engineering student at BAIUST — Full-stack React, Next.js, and Node.js systems, competitive hackathon wins, and production engineering.";
 
@@ -53,7 +59,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isMessageOpen, setIsMessageOpen] = useState(false);
-  const homeSections = useHomeSectionsConfig();
 
   useEffect(() => {
     const handleOpenResume = () => setIsResumeOpen(true);
@@ -68,60 +73,45 @@ function Index() {
     };
   }, []);
 
-  const sectionComponentMap: Record<string, React.ReactNode> = {
-    hero: <Hero />,
-    about: <About />,
-    skills: <Skills />,
-    projects: <Projects />,
-    achievements: <Corkboard />,
-    now: <NowSection />,
-    education: <Education />,
-    experience: <Experience />,
-    credibility: <Credibility />,
-    github: <GithubDash />,
-    activity: <LiveActivity />,
-    services: <Services />,
-    guestbook: <Guestbook />,
-    contact: <Contact />,
-  };
-
   return (
     <div className="relative min-h-screen bg-background text-foreground">
-      <ScrollProgress />
-      <Navbar />
-      <main>
-        {homeSections.sections
-          .filter((sec) => sec.enabled)
-          .map((sec, idx) => {
-            const Component = sectionComponentMap[sec.id];
-            if (!Component) return null;
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-primary-foreground focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
 
-            const isTorn = sec.bgStyle === "bg-blueprint" || sec.bgStyle === "bg-dark-ink";
-            return (
-              <div
-                key={`${sec.id}-${idx}`}
-                className={`relative ${sec.bgStyle || "bg-paper"} ${
-                  isTorn ? "torn-edge-top torn-edge-bottom" : ""
-                }`}
-              >
-                {Component}
-              </div>
-            );
-          })}
+      <Navbar />
+
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <ArchitectureFlow />
+        <ScrollStackWheel />
+        <About />
+        <Projects />
+        <Education />
+        <Experience />
+        <Skills />
+        <Credibility />
+        <Guestbook />
+        <Contact />
       </main>
+
       <Footer />
-      <CommandPalette />
-      <AchievementPopup />
       <WhatsAppFloat />
-      <AskFarhadAI />
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-      />
-      <MessageModal
-        isOpen={isMessageOpen}
-        onClose={() => setIsMessageOpen(false)}
-      />
+
+      <Suspense fallback={null}>
+        <RoamingRobot />
+        <CommandPalette />
+        <AskFarhadAI />
+        {isResumeOpen && (
+          <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
+        )}
+        {isMessageOpen && (
+          <MessageModal isOpen={isMessageOpen} onClose={() => setIsMessageOpen(false)} />
+        )}
+      </Suspense>
     </div>
   );
 }
