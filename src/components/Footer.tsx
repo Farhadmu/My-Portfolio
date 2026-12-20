@@ -1,130 +1,213 @@
-import { useState, type FormEvent } from "react";
-import { ArrowRight, Check } from "lucide-react";
-import { profile, navSections } from "@/data/portfolio";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { motion } from "motion/react";
+import { profile } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon, FacebookIcon, WhatsappIcon } from "./BrandIcons";
 
+const HIGHLIGHTS = [
+  "Full-Stack React, Next.js, TypeScript & Node.js",
+  "6th Place — SUST CSE Carnival 2026 (700+ Teams)",
+  "Production-Grade Architecture, Auth & Testing",
+  "Open for Software Engineering Roles & Contracts",
+];
+
 export function Footer() {
-  const socials = [
-    { href: profile.github, label: "GitHub", Icon: GithubIcon },
-    { href: profile.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-    { href: profile.facebook, label: "Facebook", Icon: FacebookIcon },
-    { href: profile.whatsapp, label: "WhatsApp", Icon: WhatsappIcon },
-  ];
-
-  const [subscribed, setSubscribed] = useState(false);
-  const onSubscribe = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const email = fd.get("newsletter-email");
-    // No backend wired up yet — this notifies via a mailto so the request
-    // still reaches you. Swap in a real provider (e.g. Buttondown, ConvertKit)
-    // once the blog has regular posts.
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(
-      "New update notify request",
-    )}&body=${encodeURIComponent(`Please notify: ${email}`)}`;
-    setSubscribed(true);
-    e.currentTarget.reset();
-    setTimeout(() => setSubscribed(false), 4000);
-  };
-
   return (
-    <footer className="relative border-t border-border px-5 py-12">
-      <div className="mx-auto mb-10 w-full max-w-6xl">
-        <div className="panel flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
+    <footer className="bg-cosmic relative overflow-hidden border-t border-white/10 pt-20 pb-12 text-white">
+      <div className="mx-auto max-w-6xl px-5">
+        {/* Top CTA Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55 }}
+          className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-white/10 bg-white/[0.03] p-7 sm:p-10 backdrop-blur-md lg:grid-cols-[1.3fr_0.7fr]"
+        >
           <div>
-            <p className="text-sm font-semibold text-foreground">Get new posts &amp; project updates</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              A note whenever I ship something new or publish on the blog. No spam.
-            </p>
-          </div>
-          <form
-            onSubmit={onSubscribe}
-            className="flex w-full max-w-sm shrink-0 items-center gap-2 sm:w-auto"
-          >
-            <input
-              name="newsletter-email"
-              type="email"
-              required
-              placeholder="you@email.com"
-              className="w-full min-w-0 rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/60"
-            />
-            <button
-              type="submit"
-              aria-label="Subscribe"
-              className="mono inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
-              style={{ background: "var(--gradient-brand)" }}
-            >
-              {subscribed ? <Check className="size-3.5" /> : <ArrowRight className="size-3.5" />}
-              {subscribed ? "Done" : "Notify me"}
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <div className="mx-auto grid w-full max-w-6xl gap-8 sm:grid-cols-3">
-        <div>
-          <a href="#home" className="mono text-lg font-bold text-gradient">
-            {profile.initials}_
-          </a>
-          <p className="mt-2 text-sm font-semibold text-foreground">{profile.name}</p>
-          <p className="mono text-[11px] text-muted-foreground">CSE Student · Developer</p>
-          <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-            {profile.tagline}
-          </p>
-        </div>
-
-        <nav aria-label="Footer">
-          <p className="mono mb-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Quick Links
-          </p>
-          <ul className="grid grid-cols-2 gap-y-2">
-            {navSections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="text-xs text-muted-foreground transition-colors hover:text-primary"
+            <ul className="space-y-2.5 text-sm text-purple-100/85">
+              {HIGHLIGHTS.map((item, idx) => (
+                <motion.li
+                  key={item}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35, delay: idx * 0.08 }}
+                  className="flex items-center gap-2.5"
                 >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+                  <ArrowUpRight className="size-4 shrink-0 text-amber-400" />
+                  <span>{item}</span>
+                </motion.li>
+              ))}
+            </ul>
 
-        <div>
-          <p className="mono mb-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Connect
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {socials.map(({ href, label, Icon: I }) => (
+            <div className="mt-7 flex flex-wrap items-baseline gap-3">
+              <span className="text-xl sm:text-2xl font-bold text-white">Ready to Ship</span>
+              <span className="text-3xl sm:text-4xl font-extrabold text-amber-400">
+                Production Software
+              </span>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
-                key={label}
-                href={href}
+                href="#contact"
+                className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
+              >
+                <span>Start a Conversation</span>
+                <ArrowUpRight className="size-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open_resume_modal"))}
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                View Resume
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive 3D Glass Monogram Emblem */}
+          <div className="hidden lg:flex items-center justify-center" style={{ perspective: 900 }}>
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ rotateY: 14, rotateX: -8, scale: 1.05 }}
+              className="relative grid size-48 place-items-center rounded-[36px] border border-white/20 bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-orange-400/20 shadow-[0_0_80px_rgba(168,85,247,0.35)] backdrop-blur-xl"
+            >
+              <span className="text-6xl font-black tracking-tighter text-white/90 select-none">
+                {profile.initials}
+              </span>
+              <div className="absolute -bottom-3 rounded-full border border-white/20 bg-[#120922] px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-widest text-fuchsia-300">
+                FDE · Full Stack
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Giant Outlined Watermark */}
+        <div
+          aria-hidden
+          className="mt-16 mb-10 select-none overflow-hidden text-center text-4xl font-black uppercase tracking-wider sm:text-6xl lg:text-7xl footer-watermark"
+        >
+          {profile.name}
+        </div>
+
+        {/* Bottom 3-Column Grid */}
+        <div className="grid grid-cols-1 gap-8 border-t border-white/10 pt-10 md:grid-cols-[1.2fr_0.9fr_0.9fr]">
+          <div className="space-y-4">
+            <div className="space-y-2 text-xs text-purple-100/80">
+              <div className="flex items-center gap-2">
+                <MapPin className="size-3.5 text-fuchsia-400" />
+                <span>{profile.location}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="size-3.5 text-fuchsia-400" />
+                <a href={`mailto:${profile.email}`} className="hover:text-white">
+                  {profile.email}
+                </a>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-purple-400/25 bg-gradient-to-r from-violet-700/70 via-purple-600/60 to-fuchsia-600/60 p-4 shadow-lg">
+              <p className="text-[11px] font-medium text-purple-100">
+                Direct WhatsApp / Call for Opportunities
+              </p>
+              <a
+                href={profile.whatsapp}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={label}
-                className="grid size-10 place-items-center rounded-xl border border-border text-muted-foreground transition-all hover:border-primary/50 hover:text-primary"
+                className="mt-1 inline-flex items-center gap-2 text-base font-extrabold text-white hover:underline"
               >
-                <I className="size-4" />
+                <Phone className="size-4" />
+                <span>{profile.phone}</span>
               </a>
-            ))}
+            </div>
           </div>
-          <a
-            href={`mailto:${profile.email}`}
-            className="mono mt-4 block text-[11px] text-primary hover:underline"
-          >
-            {profile.email}
-          </a>
-        </div>
-      </div>
 
-      <div className="mx-auto mt-10 flex w-full max-w-6xl flex-col items-center justify-between gap-2 border-t border-border pt-6 sm:flex-row">
-        <p className="mono text-[11px] text-muted-foreground">
-          © {new Date().getFullYear()} {profile.name}. All rights reserved.
-        </p>
-        <p className="mono text-[11px] text-muted-foreground">
-          Designed &amp; Built with <span className="text-pink">❤</span> and Code
-        </p>
+          <div>
+            <h3 className="text-sm font-bold text-white mb-3">Explore</h3>
+            <ul className="space-y-2 text-xs text-purple-100/75">
+              <li>
+                <a href="#projects" className="hover:text-white transition-colors">
+                  Shipped Projects
+                </a>
+              </li>
+              <li>
+                <a href="#skills" className="hover:text-white transition-colors">
+                  Technical Stack
+                </a>
+              </li>
+              <li>
+                <Link to="/blog" className="hover:text-white transition-colors">
+                  Engineering Blog
+                </Link>
+              </li>
+              <li>
+                <Link to="/now" className="hover:text-white transition-colors">
+                  What I&apos;m Doing Now
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1 text-purple-300/80 hover:text-white transition-colors"
+                >
+                  <ShieldCheck className="size-3" /> Admin CMS
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-white mb-3">Connect</h3>
+            <ul className="space-y-2 text-xs text-purple-100/75">
+              <li>
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <GithubIcon className="size-3.5" /> GitHub
+                </a>
+              </li>
+              <li>
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <LinkedinIcon className="size-3.5" /> LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href={profile.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <FacebookIcon className="size-3.5" /> Facebook
+                </a>
+              </li>
+              <li>
+                <a
+                  href={profile.whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <WhatsappIcon className="size-3.5" /> WhatsApp
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs text-purple-200/60">
+          <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
+          <span className="font-mono">Built with TanStack Start · TypeScript · Tailwind CSS</span>
+        </div>
       </div>
     </footer>
   );

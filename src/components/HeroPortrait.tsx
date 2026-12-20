@@ -63,7 +63,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [scrambledCaption, setScrambledCaption] = useState(PHOTOS[0].caption);
+  const [scrambledCaption, setScrambledCaption] = useState(PHOTOS[0]?.caption ?? "");
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -116,7 +116,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
       sound.click();
 
       // Start caption scramble
-      scrambleTo(photos[nextIdx].caption);
+      scrambleTo(photos[nextIdx]?.caption ?? "");
 
       // At 550ms (peak code density), switch the image under the code rain
       setTimeout(() => {
@@ -164,9 +164,10 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
       ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
 
       for (let i = 0; i < drops.length; i++) {
-        const char = CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+        const char = CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)] ?? "0";
         const x = i * fontSize;
-        const y = drops[i] * fontSize;
+        const dropVal = drops[i] ?? 0;
+        const y = dropVal * fontSize;
 
         // Head of the drop is bright white/cyan, body is emerald/green
         if (Math.random() > 0.88) {
@@ -186,7 +187,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
         if (y > height && Math.random() > 0.96) {
           drops[i] = 0;
         }
-        drops[i]++;
+        drops[i] = (drops[i] ?? 0) + 1;
       }
 
       // Draw random code snippet in center for cinematic cyber decode
@@ -202,7 +203,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
         ctx.fillText("> KERNEL::CONTEXT_SWITCH()", 26, height / 2 - 12);
         ctx.fillStyle = "#a7f3d0";
         ctx.font = '11px "JetBrains Mono", monospace';
-        const snippet = SNIPPETS[(frame + activeIndex) % SNIPPETS.length];
+        const snippet = SNIPPETS[(frame + activeIndex) % SNIPPETS.length] ?? "";
         ctx.fillText(snippet.slice(0, 28), 26, height / 2 + 10);
       }
 
@@ -264,7 +265,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
           <div className="mb-2 flex items-center justify-between text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 px-0.5">
             <div className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="tracking-wider">{photos[activeIndex].tag}</span>
+              <span className="tracking-wider">{photos[activeIndex]?.tag ?? "PORTRAIT"}</span>
             </div>
             <div className="inline-flex items-center gap-1 text-[9px] text-muted-foreground">
               {isPaused ? (
@@ -283,9 +284,9 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
           <div className="relative aspect-[4/5] overflow-hidden rounded border-2 border-slate-900 dark:border-slate-700 bg-slate-950 group">
             {/* Active Image */}
             <img
-              src={photos[activeIndex].src}
-              alt={`${name} - ${photos[activeIndex].tag}`}
-              className={`size-full object-cover ${photos[activeIndex].focus} transition-all duration-700 ${
+              src={photos[activeIndex]?.src ?? initialPhoto}
+              alt={`${name} - ${photos[activeIndex]?.tag ?? "Portrait"}`}
+              className={`size-full object-cover ${photos[activeIndex]?.focus ?? "object-center"} transition-all duration-700 ${
                 isTransitioning ? "scale-105 brightness-90 filter blur-[0.5px]" : "scale-100 brightness-100"
               }`}
               width={600}
@@ -320,7 +321,7 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
                 aria-hidden
                 className="pointer-events-none absolute inset-0 z-20 mix-blend-screen opacity-70 animate-pulse"
                 style={{
-                  backgroundImage: `url(${photos[(activeIndex + 1) % photos.length].src})`,
+                  backgroundImage: `url(${photos[(activeIndex + 1) % photos.length]?.src ?? initialPhoto})`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
                   clipPath: "polygon(0 20%, 100% 20%, 100% 38%, 0 38%, 0 65%, 100% 65%, 100% 75%, 0 75%)",
@@ -413,14 +414,14 @@ export function HeroPortrait({ initialPhoto, name = "Md. Farhadul Islam" }: Hero
           className="absolute -top-2 left-4 size-4 rounded-full bg-rose-600 border border-slate-900 shadow-sm"
         />
         <p className="font-hand text-base sm:text-lg leading-snug text-slate-900 dark:text-amber-100 font-semibold">
-          {photos[activeIndex].note}
+          {photos[activeIndex]?.note}
         </p>
         <div className="mt-2 flex items-center justify-between">
           <span className="font-mono text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
-            {photos[activeIndex].category}
+            {photos[activeIndex]?.category}
           </span>
           <span className="font-mono text-[9px] text-slate-500 dark:text-amber-200/70 font-semibold">
-            {photos[activeIndex].subtag}
+            {photos[activeIndex]?.subtag}
           </span>
         </div>
       </div>
