@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { profile } from "@/data/portfolio";
+import { recordPortfolioVisitFn } from "@/functions/public-actions";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ArchitectureFlow } from "@/components/ArchitectureFlow";
@@ -14,22 +15,12 @@ import { Credibility } from "@/components/Credibility";
 import { Guestbook } from "@/components/Guestbook";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
-import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
-const CommandPalette = lazy(() =>
-  import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })),
-);
-const AskFarhadAI = lazy(() =>
-  import("@/components/AskFarhadAI").then((m) => ({ default: m.AskFarhadAI })),
-);
 const ResumeModal = lazy(() =>
   import("@/components/ResumeModal").then((m) => ({ default: m.ResumeModal })),
 );
 const MessageModal = lazy(() =>
   import("@/components/MessageModal").then((m) => ({ default: m.MessageModal })),
-);
-const RoamingRobot = lazy(() =>
-  import("@/components/RoamingRobot").then((m) => ({ default: m.RoamingRobot })),
 );
 
 const title = "Md. Farhadul Islam — Software Engineer & Full-Stack Builder";
@@ -67,6 +58,14 @@ function Index() {
     window.addEventListener("open_resume_modal", handleOpenResume);
     window.addEventListener("open_message_modal", handleOpenMessage);
 
+    recordPortfolioVisitFn()
+      .then((stats) => {
+        window.dispatchEvent(new CustomEvent("portfolio_visits_updated", { detail: stats }));
+      })
+      .catch(() => {
+        // ignore transient visit tracking errors
+      });
+
     return () => {
       window.removeEventListener("open_resume_modal", handleOpenResume);
       window.removeEventListener("open_message_modal", handleOpenMessage);
@@ -99,12 +98,8 @@ function Index() {
       </main>
 
       <Footer />
-      <WhatsAppFloat />
 
       <Suspense fallback={null}>
-        <RoamingRobot />
-        <CommandPalette />
-        <AskFarhadAI />
         {isResumeOpen && (
           <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
         )}
