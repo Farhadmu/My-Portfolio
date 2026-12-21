@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Eye, Mail, MapPin, Phone, ShieldCheck, TrendingUp } from "lucide-react";
 import { motion } from "motion/react";
 import { profile } from "@/data/portfolio";
+import footerPortrait from "@/assets/footer-portrait.jpg";
 import { getPortfolioVisitStatsFn } from "@/functions/public-actions";
 import { GithubIcon, LinkedinIcon, FacebookIcon, WhatsappIcon } from "./BrandIcons";
 
@@ -117,18 +118,22 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Right Column: Interactive 3D Glass Monogram Emblem + Last 1 Year Visit Counter */}
+          {/* Right Column: Portrait Photo Frame + Last 1 Year Visit Counter */}
           <div className="flex flex-col items-center justify-center gap-5" style={{ perspective: 900 }}>
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              whileHover={{ rotateY: 14, rotateX: -8, scale: 1.05 }}
-              className="relative hidden lg:grid size-44 place-items-center rounded-[36px] border border-white/20 bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-orange-400/20 shadow-[0_0_80px_rgba(168,85,247,0.35)] backdrop-blur-xl"
+              whileHover={{ rotateY: 10, rotateX: -6, scale: 1.04 }}
+              className="relative size-44 sm:size-48 rounded-[36px] border border-white/25 bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-amber-400/25 p-1.5 shadow-[0_0_80px_rgba(168,85,247,0.35)] backdrop-blur-xl"
             >
-              <span className="text-6xl font-black tracking-tighter text-white/90 select-none">
-                {profile.initials}
-              </span>
-              <div className="absolute -bottom-3 rounded-full border border-white/20 bg-[#120922] px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-widest text-fuchsia-300">
+              <div className="h-full w-full overflow-hidden rounded-[30px] bg-[#120922]">
+                <img
+                  src={footerPortrait}
+                  alt={profile.name}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-[#120922] px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-widest text-fuchsia-300 shadow-lg">
                 FDE · Full Stack
               </div>
             </motion.div>
