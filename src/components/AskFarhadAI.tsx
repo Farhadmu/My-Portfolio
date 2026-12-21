@@ -66,11 +66,6 @@ export function AskFarhadAI() {
     }
   }, [isOpen, messages]);
 
-  const handleOpen = () => {
-    sound.pop();
-    setIsOpen(true);
-  };
-
   const handleClose = () => {
     sound.click();
     setIsOpen(false);
@@ -212,27 +207,6 @@ export function AskFarhadAI() {
 
   return (
     <>
-      {/* Floating Trigger Button — Vertically stacked directly above Quick nav with generous gap */}
-      <div className="fixed bottom-[82px] right-6 z-40 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleOpen}
-          aria-label="Open Ask Farhad AI Assistant"
-          className="group relative flex items-center gap-2 rounded-full border border-primary/40 bg-zinc-950/90 px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xl backdrop-blur-md transition-all hover:scale-105 hover:border-primary hover:bg-card hover:shadow-primary/20"
-        >
-          {/* Pulsing radar dot */}
-          <span className="relative flex size-2.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
-          </span>
-          <Bot className="size-4 text-primary group-hover:rotate-12 transition-transform" />
-          <span>Ask Farhad AI</span>
-          <span className="mono rounded bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary">
-            v2.6
-          </span>
-        </button>
-      </div>
-
       {/* Chat Window Modal */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:justify-end p-2 sm:p-6 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
