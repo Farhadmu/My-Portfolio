@@ -135,10 +135,10 @@ export function Credibility() {
         /* Scroll-Driven Sticky Certificate Showcase */
         <div
           ref={scrollTrackRef}
-          style={{ height: `${Math.max(115, total * 88)}vh` }}
+          style={{ height: `${Math.max(120, total * 95)}vh` }}
           className="relative"
         >
-          <div className="sticky top-0 flex min-h-screen w-full flex-col justify-center py-10 sm:py-14">
+          <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-center overflow-hidden py-4 sm:py-6">
             <div className="mx-auto w-full max-w-6xl px-5">
               {/* Section Header */}
               <div className="mx-auto max-w-3xl text-center">
@@ -146,13 +146,13 @@ export function Credibility() {
                   index="08"
                   label="Verified Certificates & Honors"
                   tone="light"
-                  className="mb-3"
+                  className="mb-2"
                 />
-                <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+                <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
                   Certified Credentials &amp;{" "}
                   <span className="text-brand-gradient">Official Recognition</span>
                 </h2>
-                <p className="mt-2.5 text-sm text-muted-foreground sm:text-base">
+                <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">
                   Scroll down to step through each verified certificate, Blackbelt distinction, and
                   hackathon honor.
                 </p>
@@ -160,7 +160,7 @@ export function Credibility() {
 
               {/* Single Scroll-Switched Certificate Stage */}
               {currentCert && (
-                <div className="mt-8 sm:mt-10">
+                <div className="mt-4 sm:mt-6">
                   <AnimatePresence mode="wait" custom={direction}>
                     <motion.div
                       key={currentCert.id || `${currentCert.title}-${safeIdx}`}
@@ -170,7 +170,7 @@ export function Credibility() {
                       animate="center"
                       exit="exit"
                       transition={{ type: "spring", stiffness: 250, damping: 26 }}
-                      className="relative overflow-hidden rounded-3xl border border-purple-200/80 dark:border-white/15 bg-gradient-to-br from-[#16092b] via-[#220e42] to-[#0f061d] p-5 sm:p-8 text-white shadow-[0_24px_70px_rgba(24,9,49,0.45)]"
+                      className="relative overflow-hidden rounded-3xl border border-purple-200/80 dark:border-white/15 bg-gradient-to-br from-[#16092b] via-[#220e42] to-[#0f061d] p-4 sm:p-6 lg:p-7 text-white shadow-[0_24px_70px_rgba(24,9,49,0.45)]"
                     >
                       {/* Top Scroll Progress Bar inside Card */}
                       <div className="absolute top-0 inset-x-0 h-1 bg-white/10">
@@ -191,7 +191,7 @@ export function Credibility() {
                         className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-amber-400/15 blur-3xl"
                       />
 
-                      <div className="relative grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
+                      <div className="relative grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-7">
                         {/* Left: Framed Certificate Image Preview */}
                         <div className="lg:col-span-6">
                           <button
@@ -200,7 +200,7 @@ export function Credibility() {
                             className="group relative block w-full overflow-hidden rounded-2xl border border-white/20 bg-black/40 p-2 shadow-2xl transition-transform duration-300 hover:scale-[1.015] focus:outline-none"
                           >
                             {currentCert.image ? (
-                              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-zinc-950">
+                              <div className="relative h-[200px] sm:h-[260px] lg:h-[310px] w-full overflow-hidden rounded-xl bg-zinc-950">
                                 <img
                                   src={currentCert.image}
                                   alt={currentCert.title}
@@ -214,7 +214,7 @@ export function Credibility() {
                                 </div>
                               </div>
                             ) : (
-                              <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-violet-950/90 to-slate-950 p-6 text-center">
+                              <div className="flex h-[200px] sm:h-[260px] lg:h-[310px] w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-violet-950/90 to-slate-950 p-6 text-center">
                                 <Trophy className="size-12 text-amber-400" />
                                 <span className="mt-3 font-mono text-xs uppercase tracking-widest text-purple-200">
                                   Verified Credential
@@ -229,7 +229,7 @@ export function Credibility() {
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow-md ${getBadgeStyle(
+                                className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow-md ${getBadgeStyle(
                                   currentCert.badge,
                                 )}`}
                               >
@@ -238,20 +238,20 @@ export function Credibility() {
                               </span>
 
                               {currentCert.credentialId && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] text-purple-100">
-                                  <ShieldCheck className="size-3.5 text-emerald-400" />
+                                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-purple-100">
+                                  <ShieldCheck className="size-3 text-emerald-400" />
                                   ID: {currentCert.credentialId}
                                 </span>
                               )}
                             </div>
 
-                            <h3 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+                            <h3 className="mt-3 text-lg font-extrabold leading-snug tracking-tight sm:text-2xl">
                               {currentCert.title}
                             </h3>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-purple-200/90">
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-purple-200/90">
                               <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
-                                <BadgeCheck className="size-4" />
+                                <BadgeCheck className="size-3.5" />
                                 {currentCert.issuer}
                               </span>
                               <span className="inline-flex items-center gap-1.5 font-mono text-purple-200/75">
@@ -261,17 +261,17 @@ export function Credibility() {
                             </div>
 
                             {currentCert.summary && (
-                              <p className="mt-4 text-sm leading-relaxed text-purple-100/80">
+                              <p className="mt-3 line-clamp-3 text-xs sm:text-sm leading-relaxed text-purple-100/80">
                                 {currentCert.summary}
                               </p>
                             )}
 
                             {currentCert.skills && currentCert.skills.length > 0 && (
-                              <div className="mt-5 flex flex-wrap gap-2">
+                              <div className="mt-3.5 flex flex-wrap gap-1.5">
                                 {currentCert.skills.map((skill) => (
                                   <span
                                     key={skill}
-                                    className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-purple-100"
+                                    className="rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-purple-100"
                                   >
                                     {skill}
                                   </span>
@@ -281,12 +281,12 @@ export function Credibility() {
                           </div>
 
                           {/* Footer: Full-Res Action & Scroll Step Indicator (No Arrows) */}
-                          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => openLightbox(currentCert)}
-                                className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold shadow-lg"
+                                className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-lg"
                               >
                                 <Maximize2 className="size-3.5" />
                                 <span>View Full Resolution</span>
@@ -296,7 +296,7 @@ export function Credibility() {
                                   href={currentCert.verifyUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
                                 >
                                   <span>Verify</span>
                                   <ExternalLink className="size-3" />
