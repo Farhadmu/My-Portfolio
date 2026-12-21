@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { sendDirectMessage } from "@/lib/supabase";
+import { submitContactMessageFn } from "@/functions/public-actions";
 import { sound } from "@/lib/sound";
 import { toast } from "sonner";
 
@@ -66,30 +67,23 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
     sound.click();
 
     try {
-      // 1. Deliver directly into Farhad's Admin Dashboard
+      // 1. Deliver directly into Farhad's server & Admin Dashboard
+      await submitContactMessageFn({
+        data: {
+          name: name.trim() || "Visitor",
+          email: email.trim(),
+          topic: selectedIntent,
+          message: message.trim(),
+          gotcha: "",
+        },
+      });
+
       await sendDirectMessage({
         name: name.trim() || "Visitor",
         email: email.trim(),
         message: message.trim(),
         topic: selectedIntent,
-      });
-
-      // 2. Optional Formspree fallback if ID configured
-      if (profile.formspreeId && profile.formspreeId !== "YOUR_FORM_ID") {
-        try {
-          const fd = new FormData();
-          fd.append("name", name.trim() || "Visitor");
-          fd.append("email", email.trim());
-          fd.append("message", `[${selectedIntent}] ${message.trim()}`);
-          await fetch(`https://formspree.io/f/${profile.formspreeId}`, {
-            method: "POST",
-            headers: { Accept: "application/json" },
-            body: fd,
-          });
-        } catch (err) {
-          console.warn("Formspree forward warning:", err);
-        }
-      }
+      }).catch(() => {});
 
       setStatus("sent");
       sound.success();

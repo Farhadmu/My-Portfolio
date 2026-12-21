@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Eye, Mail, MapPin, Phone, ShieldCheck, TrendingUp } from "lucide-react";
 import { motion } from "motion/react";
 import { profile } from "@/data/portfolio";
+import { getPortfolioVisitStatsFn } from "@/functions/public-actions";
 import { GithubIcon, LinkedinIcon, FacebookIcon, WhatsappIcon } from "./BrandIcons";
 
 const HIGHLIGHTS = [
@@ -11,18 +13,68 @@ const HIGHLIGHTS = [
   "Open for Software Engineering Roles & Contracts",
 ];
 
+interface VisitSummary {
+  lastYear: number;
+  last30Days: number;
+  today: number;
+}
+
 export function Footer() {
+  const [visits, setVisits] = useState<VisitSummary>({
+    lastYear: 0,
+    last30Days: 0,
+    today: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    getPortfolioVisitStatsFn()
+      .then((res) => {
+        if (active && res) {
+          setVisits({
+            lastYear: res.lastYear,
+            last30Days: res.last30Days,
+            today: res.today,
+          });
+        }
+      })
+      .catch(() => {});
+
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<VisitSummary>).detail;
+      if (detail && typeof detail.lastYear === "number") {
+        setVisits({
+          lastYear: detail.lastYear,
+          last30Days: detail.last30Days,
+          today: detail.today,
+        });
+      }
+    };
+
+    window.addEventListener("portfolio_visits_updated", onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener("portfolio_visits_updated", onUpdated);
+    };
+  }, []);
+
   return (
     <footer className="bg-cosmic relative overflow-hidden border-t border-white/10 pt-20 pb-12 text-white">
       <div className="mx-auto max-w-6xl px-5">
-        {/* Top CTA Banner */}
+        {/* Top CTA Banner + Live 1-Year Portfolio Visits */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55 }}
-          className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-white/10 bg-white/[0.03] p-7 sm:p-10 backdrop-blur-md lg:grid-cols-[1.3fr_0.7fr]"
+          className="relative overflow-hidden grid grid-cols-1 items-center gap-10 rounded-3xl border border-white/15 bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-purple-500/[0.06] p-7 sm:p-10 shadow-[0_24px_70px_rgba(9,5,18,0.55)] backdrop-blur-xl lg:grid-cols-[1.25fr_0.75fr]"
         >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/60 to-transparent"
+          />
+
           <div>
             <ul className="space-y-2.5 text-sm text-purple-100/85">
               {HIGHLIGHTS.map((item, idx) => (
@@ -50,7 +102,7 @@ export function Footer() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#contact"
-                className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
+                className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-lg shadow-fuchsia-500/25"
               >
                 <span>Start a Conversation</span>
                 <ArrowUpRight className="size-4" />
@@ -65,13 +117,13 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Interactive 3D Glass Monogram Emblem */}
-          <div className="hidden lg:flex items-center justify-center" style={{ perspective: 900 }}>
+          {/* Right Column: Interactive 3D Glass Monogram Emblem + Last 1 Year Visit Counter */}
+          <div className="flex flex-col items-center justify-center gap-5" style={{ perspective: 900 }}>
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
               whileHover={{ rotateY: 14, rotateX: -8, scale: 1.05 }}
-              className="relative grid size-48 place-items-center rounded-[36px] border border-white/20 bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-orange-400/20 shadow-[0_0_80px_rgba(168,85,247,0.35)] backdrop-blur-xl"
+              className="relative hidden lg:grid size-44 place-items-center rounded-[36px] border border-white/20 bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-orange-400/20 shadow-[0_0_80px_rgba(168,85,247,0.35)] backdrop-blur-xl"
             >
               <span className="text-6xl font-black tracking-tighter text-white/90 select-none">
                 {profile.initials}
@@ -80,6 +132,30 @@ export function Footer() {
                 FDE · Full Stack
               </div>
             </motion.div>
+
+            {/* Live Last 1 Year Portfolio Views Counter */}
+            <div className="w-full max-w-[270px] rounded-2xl border border-white/15 bg-[#120922]/85 px-4 py-3.5 shadow-xl backdrop-blur-md">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-purple-200/80">
+                  <Eye className="size-3.5 text-fuchsia-400" />
+                  Last 1 Year Visits
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
+                  <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  LIVE
+                </span>
+              </div>
+
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <span className="text-2xl font-black tracking-tight text-white">
+                  {visits.lastYear.toLocaleString()}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-amber-300">
+                  <TrendingUp className="size-3" />
+                  {visits.today} today · {visits.last30Days} / 30d
+                </span>
+              </div>
+            </div>
           </div>
         </motion.div>
 

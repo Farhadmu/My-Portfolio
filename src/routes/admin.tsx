@@ -11,6 +11,7 @@ import {
   BookOpen,
   FolderGit2,
   Trophy,
+  Award,
   BarChart3,
   ShieldCheck,
   Eye,
@@ -18,7 +19,12 @@ import {
   Image as ImageIcon,
   Video,
   X,
+  Mail,
+  CheckCheck,
+  Clock,
+  TrendingUp,
 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 import { profile } from "@/data/portfolio";
 import {
   getBlogs,
@@ -31,13 +37,31 @@ import {
   saveExperience,
   getImpactStats,
   saveImpactStats,
+  getCertificates,
+  saveCertificate,
+  deleteCertificate,
+  getDirectMessages,
+  markMessageRead,
+  markMessageReplied,
+  deleteDirectMessage,
   ensureCompactImage,
   type BlogPost,
   type DynamicProject,
   type DynamicExperience,
+  type DynamicCertificate,
+  type DirectMessage,
   type ImpactStatItem,
 } from "@/lib/supabase";
-import { adminLoginFn, adminLogoutFn, checkAdminSessionFn } from "@/functions/public-actions";
+import {
+  adminLoginFn,
+  adminLogoutFn,
+  checkAdminSessionFn,
+  getAdminMessagesFn,
+  markAdminMessageReadFn,
+  markAdminMessageRepliedFn,
+  deleteAdminMessageFn,
+  getPortfolioVisitStatsFn,
+} from "@/functions/public-actions";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -54,9 +78,51 @@ function AdminPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "hackathons" | "blogs" | "impact">(
-    "projects",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "messages" | "projects" | "hackathons" | "certificates" | "blogs" | "impact"
+  >("messages");
+  const [visitStats, setVisitStats] = useState({ lastYear: 0, last30Days: 0, today: 0 });
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadDashboardOverview = async () => {
+    try {
+      const stats = await getPortfolioVisitStatsFn();
+      setVisitStats({
+        lastYear: stats.lastYear,
+        last30Days: stats.last30Days,
+        today: stats.today,
+      });
+    } catch {
+      // ignore
+    }
+
+    try {
+      const [serverMsgs, localMsgs] = await Promise.all([
+        getAdminMessagesFn().catch(() => [] as DirectMessage[]),
+        getDirectMessages().catch(() => [] as DirectMessage[]),
+      ]);
+      const seen = new Set<string>();
+      const merged: DirectMessage[] = [];
+      for (const m of [...serverMsgs, ...localMsgs]) {
+        const key = `${m.email.toLowerCase()}::${m.message}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(m);
+        }
+      }
+      setUnreadCount(merged.filter((m) => !m.read).length);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    loadDashboardOverview();
+    const onChange = () => loadDashboardOverview();
+    window.addEventListener("portfolio_data_changed", onChange);
+    return () => window.removeEventListener("portfolio_data_changed", onChange);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     let active = true;
@@ -192,14 +258,52 @@ function AdminPage() {
           </div>
         </div>
 
-        {/* Focused 4-Tab Navigation */}
+        {/* Traffic & Inbox Summary Strip */}
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase text-muted-foreground">
+              <span>Last 1 Year Visits</span>
+              <Eye className="size-4 text-fuchsia-500" />
+            </div>
+            <div className="mt-2 text-2xl font-black">{visitStats.lastYear.toLocaleString()}</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">365-day portfolio views</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase text-muted-foreground">
+              <span>Last 30 Days</span>
+              <TrendingUp className="size-4 text-emerald-500" />
+            </div>
+            <div className="mt-2 text-2xl font-black">{visitStats.last30Days.toLocaleString()}</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">Monthly traffic</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase text-muted-foreground">
+              <span>Today&apos;s Views</span>
+              <Clock className="size-4 text-amber-500" />
+            </div>
+            <div className="mt-2 text-2xl font-black">{visitStats.today.toLocaleString()}</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">Active today</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase text-muted-foreground">
+              <span>Unread Messages</span>
+              <Mail className="size-4 text-violet-500" />
+            </div>
+            <div className="mt-2 text-2xl font-black">{unreadCount}</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">Direct inquiries</div>
+          </div>
+        </div>
+
+        {/* Focused 6-Tab Navigation */}
         <div className="mb-8 flex flex-wrap gap-2">
           {[
+            { id: "messages" as const, label: "Messages", Icon: Mail, badge: unreadCount },
             { id: "projects" as const, label: "Projects", Icon: FolderGit2 },
             { id: "hackathons" as const, label: "Hackathons", Icon: Trophy },
+            { id: "certificates" as const, label: "Certificates", Icon: Award },
             { id: "blogs" as const, label: "Blogs", Icon: BookOpen },
             { id: "impact" as const, label: "Impact Stats (4 Cards)", Icon: BarChart3 },
-          ].map(({ id, label, Icon }) => (
+          ].map(({ id, label, Icon, badge }) => (
             <button
               key={id}
               type="button"
@@ -212,17 +316,204 @@ function AdminPage() {
             >
               <Icon className="size-4" />
               <span>{label}</span>
+              {typeof badge === "number" && badge > 0 && (
+                <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                  {badge}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
+        {activeTab === "messages" && <MessagesManager onChanged={loadDashboardOverview} />}
         {activeTab === "projects" && <ProjectsManager />}
         {activeTab === "hackathons" && <HackathonsManager />}
+        {activeTab === "certificates" && <CertificatesManager />}
         {activeTab === "blogs" && <BlogsManager />}
         {activeTab === "impact" && <ImpactStatsManager />}
       </main>
 
       <Footer />
+    </div>
+  );
+}
+
+/* =========================================================
+   0. DIRECT MESSAGES INBOX MANAGER
+   ========================================================= */
+function MessagesManager({ onChanged }: { onChanged: () => void }) {
+  const [messages, setMessages] = useState<DirectMessage[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [serverMsgs, localMsgs] = await Promise.all([
+        getAdminMessagesFn().catch(() => [] as DirectMessage[]),
+        getDirectMessages().catch(() => [] as DirectMessage[]),
+      ]);
+      const merged: DirectMessage[] = [];
+      const seen = new Set<string>();
+      for (const m of [...serverMsgs, ...localMsgs]) {
+        const key = `${m.email.toLowerCase()}::${m.message}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(m);
+        }
+      }
+      merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setMessages(merged);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleMarkRead = async (m: DirectMessage) => {
+    await markAdminMessageReadFn({ data: { id: m.id } }).catch(() => {});
+    await markMessageRead(m.id).catch(() => {});
+    toast.success("Marked as read");
+    await load();
+    onChanged();
+  };
+
+  const handleReply = async (m: DirectMessage) => {
+    await markAdminMessageRepliedFn({ data: { id: m.id } }).catch(() => {});
+    await markMessageReplied(m.id).catch(() => {});
+    window.open(
+      `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: ${m.topic || "Portfolio Inquiry"}`)}`,
+      "_blank",
+    );
+    await load();
+    onChanged();
+  };
+
+  const handleDelete = async (m: DirectMessage) => {
+    if (!confirm(`Delete message from ${m.name}?`)) return;
+    await deleteAdminMessageFn({ data: { id: m.id } }).catch(() => {});
+    await deleteDirectMessage(m.id).catch(() => {});
+    toast.success("Message deleted");
+    await load();
+    onChanged();
+  };
+
+  const formatTime = (iso: string) => {
+    try {
+      return formatDistanceToNow(new Date(iso), { addSuffix: true });
+    } catch {
+      return "recently";
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 shadow-xs">
+        <div>
+          <h2 className="text-lg font-extrabold">Direct Messages Inbox</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Messages submitted from the portfolio Contact section and quick message modal.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={load}
+          className="rounded-full border border-border bg-secondary px-4 py-1.5 text-xs font-bold hover:bg-secondary/80"
+        >
+          Refresh
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          Loading inbox...
+        </div>
+      ) : messages.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
+          <Mail className="mx-auto size-10 text-muted-foreground/60" />
+          <p className="mt-3 text-sm font-semibold text-foreground">No messages yet</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            When visitors submit the Contact form, their messages will appear right here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {messages.map((m) => (
+            <div
+              key={m.id}
+              className={`rounded-2xl border p-5 shadow-xs transition-all ${
+                m.read
+                  ? "border-border bg-card"
+                  : "border-fuchsia-500/40 bg-fuchsia-500/5 ring-1 ring-fuchsia-500/20"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!m.read && (
+                      <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                        New
+                      </span>
+                    )}
+                    {m.replied && (
+                      <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-500">
+                        Replied
+                      </span>
+                    )}
+                    <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                      {m.topic || "General Inquiry"}
+                    </span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {formatTime(m.createdAt)}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-base font-extrabold text-foreground">
+                    {m.name}{" "}
+                    <span className="text-xs font-medium text-muted-foreground">
+                      &lt;{m.email}&gt;
+                    </span>
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {!m.read && (
+                    <button
+                      type="button"
+                      onClick={() => handleMarkRead(m)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-secondary"
+                    >
+                      <CheckCheck className="size-3.5 text-emerald-500" />
+                      <span>Mark Read</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleReply(m)}
+                    className="btn-brand-gradient inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold"
+                  >
+                    <Mail className="size-3.5" />
+                    <span>Reply</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(m)}
+                    aria-label={`Delete message from ${m.name}`}
+                    className="rounded-lg border border-rose-500/30 p-1.5 text-rose-500 hover:bg-rose-500/10"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <p className="mt-3 whitespace-pre-wrap rounded-xl border border-border/60 bg-secondary/30 p-3.5 text-sm leading-relaxed text-foreground">
+                {m.message}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1104,5 +1395,295 @@ function ImpactStatsManager() {
         <span>Save Impact Stats</span>
       </button>
     </form>
+  );
+}
+
+/* =========================================================
+   5. CERTIFICATES MANAGER (Add / Edit / Delete)
+   ========================================================= */
+function CertificatesManager() {
+  const [certificates, setCertificates] = useState<DynamicCertificate[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [issuer, setIssuer] = useState("");
+  const [date, setDate] = useState("");
+  const [badge, setBadge] = useState("Excellence");
+  const [credentialId, setCredentialId] = useState("");
+  const [image, setImage] = useState("");
+  const [summary, setSummary] = useState("");
+  const [skills, setSkills] = useState("");
+  const [verifyUrl, setVerifyUrl] = useState("");
+
+  const load = () => getCertificates().then(setCertificates);
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      if (typeof ev.target?.result === "string") {
+        const compact = await ensureCompactImage(ev.target.result, 1200, 900, 0.88);
+        setImage(compact);
+        toast.success("Certificate image uploaded!");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setIssuer("");
+    setDate("");
+    setBadge("Excellence");
+    setCredentialId("");
+    setImage("");
+    setSummary("");
+    setSkills("");
+    setVerifyUrl("");
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !issuer.trim() || !date.trim()) {
+      toast.error("Title, issuer, and date are required.");
+      return;
+    }
+
+    const skillsArr = skills
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    await saveCertificate({
+      id: editingId || `cert-${Date.now()}`,
+      title: title.trim(),
+      issuer: issuer.trim(),
+      date: date.trim(),
+      badge: badge.trim() || "Verified",
+      ...(credentialId.trim() ? { credentialId: credentialId.trim() } : {}),
+      ...(image.trim() ? { image: image.trim() } : {}),
+      ...(summary.trim() ? { summary: summary.trim() } : {}),
+      ...(skillsArr.length > 0 ? { skills: skillsArr } : {}),
+      ...(verifyUrl.trim() ? { verifyUrl: verifyUrl.trim() } : {}),
+    });
+
+    toast.success(editingId ? "Certificate updated!" : "Certificate added!");
+    resetForm();
+    load();
+  };
+
+  const handleEdit = (c: DynamicCertificate) => {
+    setEditingId(c.id || c.title);
+    setTitle(c.title);
+    setIssuer(c.issuer);
+    setDate(c.date);
+    setBadge(c.badge || "Excellence");
+    setCredentialId(c.credentialId || "");
+    setImage(c.image || "");
+    setSummary(c.summary || "");
+    setSkills((c.skills || []).join(", "));
+    setVerifyUrl(c.verifyUrl || "");
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this certificate?")) return;
+    await deleteCertificate(id);
+    toast.success("Certificate deleted!");
+    if (editingId === id) resetForm();
+    load();
+  };
+
+  return (
+    <div className="space-y-8">
+      <form
+        onSubmit={handleSave}
+        className="rounded-3xl border border-border bg-card p-6 shadow-md space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold">
+            {editingId ? "Edit Certificate" : "Add New Certificate"}
+          </h2>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" /> Cancel Edit
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <input
+            type="text"
+            required
+            placeholder="Certificate Title *"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Issuer (e.g. Programming Hero · Batch 13) *"
+            value={issuer}
+            onChange={(e) => setIssuer(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Date / Validity (e.g. Oct 2026) *"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          />
+          <select
+            value={badge}
+            onChange={(e) => setBadge(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          >
+            <option value="Excellence">Excellence</option>
+            <option value="Blackbelt">Blackbelt</option>
+            <option value="Hackathon">Hackathon</option>
+            <option value="Recommendation">Recommendation</option>
+            <option value="Verified">Verified</option>
+          </select>
+          <input
+            type="text"
+            placeholder="Credential ID (e.g. L2B7-1067)"
+            value={credentialId}
+            onChange={(e) => setCredentialId(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Skills (comma-separated, e.g. React, Next.js)"
+            value={skills}
+            onChange={(e) => setSkills(e.target.value)}
+            className="rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+          />
+        </div>
+
+        <input
+          type="text"
+          placeholder="Optional Verification URL (https://...)"
+          value={verifyUrl}
+          onChange={(e) => setVerifyUrl(e.target.value)}
+          className="w-full rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+        />
+
+        <div className="rounded-2xl border border-dashed border-border bg-secondary/20 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 text-xs font-bold">
+              <ImageIcon className="size-4 text-primary" /> Certificate Image (Upload or URL)
+            </span>
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary/15 px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/25">
+              <Upload className="size-3.5" />
+              <span>Upload Image</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
+          <input
+            type="text"
+            placeholder="Or paste certificate image URL"
+            value={image}
+            onChange={(e) => setImage(e.target.value)}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs"
+          />
+          {image && (
+            <img
+              src={image}
+              alt="Certificate preview"
+              className="h-36 rounded-xl object-contain border border-border bg-zinc-950 p-1"
+            />
+          )}
+        </div>
+
+        <textarea
+          rows={3}
+          placeholder="Short description / achievement summary"
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          className="w-full rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+        />
+
+        <button
+          type="submit"
+          className="btn-brand-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold"
+        >
+          <Plus className="size-4" />
+          <span>{editingId ? "Update Certificate" : "Add Certificate"}</span>
+        </button>
+      </form>
+
+      {/* Existing Certificates List */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {certificates.map((c) => {
+          const cid = c.id || c.title;
+          return (
+            <div
+              key={cid}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt={c.title}
+                    className="size-16 rounded-xl object-cover shrink-0 border border-border"
+                  />
+                ) : (
+                  <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <Award className="size-6" />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    {c.badge && (
+                      <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                        {c.badge}
+                      </span>
+                    )}
+                    <span className="font-mono text-[10px] text-muted-foreground">{c.date}</span>
+                  </div>
+                  <h3 className="mt-1 truncate text-sm font-bold">{c.title}</h3>
+                  <p className="truncate text-xs text-muted-foreground">{c.issuer}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleEdit(c)}
+                  aria-label={`Edit ${c.title}`}
+                  className="rounded-lg border border-border p-2 hover:bg-secondary"
+                >
+                  <Edit className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(cid)}
+                  aria-label={`Delete ${c.title}`}
+                  className="rounded-lg border border-rose-500/30 p-2 text-rose-500 hover:bg-rose-500/10"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
