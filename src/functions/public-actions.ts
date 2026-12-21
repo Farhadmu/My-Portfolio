@@ -1,10 +1,27 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import {
   contactMessageSchema,
   guestbookEntrySchema,
   adminPasscodeLoginSchema,
 } from "@/lib/validation/schemas";
 import { profile } from "@/data/portfolio";
+
+const messageIdSchema = z.object({ id: z.string().min(1).max(200) });
+
+async function requireAdminSession(): Promise<boolean> {
+  try {
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const { parseCookieValue, SESSION_COOKIE_NAME, verifyAdminSessionToken } = await import(
+      "../server/auth.server"
+    );
+    const req = getRequest();
+    const token = parseCookieValue(req.headers.get("cookie"), SESSION_COOKIE_NAME);
+    return await verifyAdminSessionToken(token);
+  } catch {
+    return false;
+  }
+}
 
 async function getClientKey(): Promise<string> {
   try {
@@ -33,22 +50,37 @@ export const submitContactMessageFn = createServerFn({ method: "POST" })
     }
 
     const supabase = getServerSupabaseClient();
-    let persistedTo: "supabase" | "client-fallback" = "client-fallback";
+    let persistedTo: "supabase" | "server" = "server";
+    let savedId = "";
 
     if (supabase) {
-      const { error } = await supabase.from("direct_messages").insert({
-        name: data.name,
-        email: data.email,
-        topic: data.topic,
-        message: data.message,
-        read: false,
-        replied: false,
-      });
+      const { data: inserted, error } = await supabase
+        .from("direct_messages")
+        .insert({
+          name: data.name,
+          email: data.email,
+          topic: data.topic,
+          message: data.message,
+          read: false,
+          replied: false,
+        })
+        .select("id")
+        .single();
       if (error) {
         console.error("Server contact insert error:", error.message);
         throw new Error("Failed to save message. Please try again.");
       }
       persistedTo = "supabase";
+      savedId = String(inserted?.id || "");
+    } else {
+      const { addServerMessage } = await import("../server/messages.server");
+      const saved = await addServerMessage({
+        name: data.name,
+        email: data.email,
+        topic: data.topic,
+        message: data.message,
+      });
+      savedId = saved.id;
     }
 
     const formspreeId = profile.formspreeId;
@@ -69,7 +101,7 @@ export const submitContactMessageFn = createServerFn({ method: "POST" })
       }
     }
 
-    return { ok: true as const, persistedTo };
+    return { ok: true as const, persistedTo, savedId };
   });
 
 export const submitGuestbookEntryFn = createServerFn({ method: "POST" })
@@ -143,16 +175,102 @@ export const adminLogoutFn = createServerFn({ method: "POST" }).handler(async ()
 });
 
 export const checkAdminSessionFn = createServerFn({ method: "GET" }).handler(async () => {
-  try {
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const { parseCookieValue, SESSION_COOKIE_NAME, verifyAdminSessionToken } = await import(
-      "../server/auth.server"
-    );
-    const req = getRequest();
-    const token = parseCookieValue(req.headers.get("cookie"), SESSION_COOKIE_NAME);
-    const authenticated = await verifyAdminSessionToken(token);
-    return { authenticated };
-  } catch {
-    return { authenticated: false };
+  const authenticated = await requireAdminSession();
+  return { authenticated };
+});
+
+export const getAdminMessagesFn = createServerFn({ method: "GET" }).handler(async () => {
+  const ok = await requireAdminSession();
+  if (!ok) {
+    throw new Error("Unauthorized");
   }
+
+  const { getServerSupabaseClient } = await import("../server/auth.server");
+  const supabase = getServerSupabaseClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("direct_messages")
+      .select("id, name, email, topic, message, read, replied, created_at")
+      .order("created_at", { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      return data.map((row) => ({
+        id: String(row.id),
+        name: String(row.name ?? ""),
+        email: String(row.email ?? ""),
+        topic: String(row.topic ?? "General Inquiry"),
+        message: String(row.message ?? ""),
+        read: Boolean(row.read),
+        replied: Boolean(row.replied),
+        createdAt: String(row.created_at ?? new Date().toISOString()),
+      }));
+    }
+  }
+
+  const { listServerMessages } = await import("../server/messages.server");
+  return listServerMessages();
+});
+
+export const markAdminMessageReadFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => messageIdSchema.parse(data))
+  .handler(async ({ data }) => {
+    const ok = await requireAdminSession();
+    if (!ok) throw new Error("Unauthorized");
+
+    const { getServerSupabaseClient } = await import("../server/auth.server");
+    const supabase = getServerSupabaseClient();
+    if (supabase) {
+      await supabase.from("direct_messages").update({ read: true }).eq("id", data.id);
+      return { ok: true as const };
+    }
+
+    const { markServerMessageRead } = await import("../server/messages.server");
+    await markServerMessageRead(data.id);
+    return { ok: true as const };
+  });
+
+export const markAdminMessageRepliedFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => messageIdSchema.parse(data))
+  .handler(async ({ data }) => {
+    const ok = await requireAdminSession();
+    if (!ok) throw new Error("Unauthorized");
+
+    const { getServerSupabaseClient } = await import("../server/auth.server");
+    const supabase = getServerSupabaseClient();
+    if (supabase) {
+      await supabase.from("direct_messages").update({ read: true, replied: true }).eq("id", data.id);
+      return { ok: true as const };
+    }
+
+    const { markServerMessageReplied } = await import("../server/messages.server");
+    await markServerMessageReplied(data.id);
+    return { ok: true as const };
+  });
+
+export const deleteAdminMessageFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => messageIdSchema.parse(data))
+  .handler(async ({ data }) => {
+    const ok = await requireAdminSession();
+    if (!ok) throw new Error("Unauthorized");
+
+    const { getServerSupabaseClient } = await import("../server/auth.server");
+    const supabase = getServerSupabaseClient();
+    if (supabase) {
+      await supabase.from("direct_messages").delete().eq("id", data.id);
+      return { ok: true as const };
+    }
+
+    const { deleteServerMessage } = await import("../server/messages.server");
+    await deleteServerMessage(data.id);
+    return { ok: true as const };
+  });
+
+export const recordPortfolioVisitFn = createServerFn({ method: "POST" }).handler(async () => {
+  const { recordPortfolioVisit } = await import("../server/visits.server");
+  return recordPortfolioVisit();
+});
+
+export const getPortfolioVisitStatsFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getPortfolioVisitStats } = await import("../server/visits.server");
+  return getPortfolioVisitStats();
 });
