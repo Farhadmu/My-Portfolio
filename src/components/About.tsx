@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Cpu, Layers, ShieldCheck, Zap, TrendingUp, Award } from "lucide-react";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { useHomeSectionsConfig, useImpactStats } from "@/hooks/usePortfolioData";
+import { GitHubShowcase } from "./GitHubShowcase";
 import { SectionDivider, SectionEyebrow } from "./Section";
 
 const PILLAR_CARDS = [
@@ -199,6 +200,9 @@ export function About() {
               "CSE undergraduate at BAIUST building modern, performant, and accessible web products with clean code, real deployments, and measurable results."}
           </p>
         </motion.div>
+
+        {/* Full GitHub System Details & Contribution Graph */}
+        <GitHubShowcase />
       </div>
     </section>
   );
