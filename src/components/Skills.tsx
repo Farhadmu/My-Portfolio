@@ -1,71 +1,86 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import {
   ArrowRight,
   Bot,
   BrainCircuit,
   CheckCircle2,
-  Code2,
   Cpu,
-  CreditCard,
-  Database,
-  FileCode2,
   FileSearch,
-  Flame,
   GitBranch,
-  Globe,
-  KeyRound,
   Layers,
   Link2,
-  Palette,
-  PenTool,
   Rocket,
-  Server,
   ShieldCheck,
   Sparkles,
   Terminal,
   TestTube2,
   Workflow,
-  Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { sound } from "@/lib/sound";
 import { SectionDivider, SectionEyebrow } from "./Section";
+import {
+  CIcon,
+  CppIcon,
+  ExpressIcon,
+  FastApiIcon,
+  FigmaIcon,
+  FirebaseIcon,
+  GitBrandIcon,
+  HtmlCssIcon,
+  JavaScriptIcon,
+  JwtIcon,
+  LinuxIcon,
+  MongoDbIcon,
+  MotionIcon,
+  NextjsIcon,
+  NodejsIcon,
+  PostgresIcon,
+  ReactIcon,
+  ShadcnIcon,
+  StripeIcon,
+  TailwindIcon,
+  TanStackIcon,
+  TypeScriptIcon,
+  VercelIcon,
+  VsCodeIcon,
+} from "./TechIcons";
 
 interface TechTile {
   name: string;
   category: "Languages & Core" | "Frontend & UI" | "Backend & DB" | "AI & Agents" | "Tools & DevOps";
   badgeBg: string;
   badgeText: string;
-  Icon: LucideIcon;
+  Icon: ComponentType<{ className?: string }>;
+  isBrandSvg?: boolean;
 }
 
 const TECH_TILES: TechTile[] = [
   // Farhad's Core Languages & CS
-  { name: "JavaScript ES6+", category: "Languages & Core", badgeBg: "bg-amber-400/20", badgeText: "text-amber-600 dark:text-amber-300", Icon: Code2 },
-  { name: "TypeScript", category: "Languages & Core", badgeBg: "bg-sky-500/15", badgeText: "text-sky-600 dark:text-sky-400", Icon: Code2 },
-  { name: "C++", category: "Languages & Core", badgeBg: "bg-blue-600/15", badgeText: "text-blue-600 dark:text-blue-400", Icon: Terminal },
-  { name: "C", category: "Languages & Core", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-600 dark:text-indigo-400", Icon: Terminal },
+  { name: "JavaScript ES6+", category: "Languages & Core", badgeBg: "bg-amber-400/15", badgeText: "", Icon: JavaScriptIcon, isBrandSvg: true },
+  { name: "TypeScript", category: "Languages & Core", badgeBg: "bg-sky-500/15", badgeText: "", Icon: TypeScriptIcon, isBrandSvg: true },
+  { name: "C++", category: "Languages & Core", badgeBg: "bg-blue-600/15", badgeText: "", Icon: CppIcon, isBrandSvg: true },
+  { name: "C", category: "Languages & Core", badgeBg: "bg-indigo-500/15", badgeText: "", Icon: CIcon, isBrandSvg: true },
   { name: "Data Structures & Algorithms", category: "Languages & Core", badgeBg: "bg-violet-500/15", badgeText: "text-violet-600 dark:text-violet-400", Icon: Cpu },
 
   // Farhad's Frontend & UI
-  { name: "React.js", category: "Frontend & UI", badgeBg: "bg-cyan-500/15", badgeText: "text-cyan-600 dark:text-cyan-400", Icon: Cpu },
-  { name: "Next.js", category: "Frontend & UI", badgeBg: "bg-slate-900 text-white dark:bg-white dark:text-slate-950", badgeText: "", Icon: Terminal },
-  { name: "Tailwind CSS", category: "Frontend & UI", badgeBg: "bg-sky-500/15", badgeText: "text-sky-600 dark:text-sky-400", Icon: Palette },
-  { name: "HTML5 & CSS3", category: "Frontend & UI", badgeBg: "bg-orange-500/15", badgeText: "text-orange-600 dark:text-orange-400", Icon: FileCode2 },
-  { name: "Framer Motion", category: "Frontend & UI", badgeBg: "bg-fuchsia-500/15", badgeText: "text-fuchsia-600 dark:text-fuchsia-400", Icon: Sparkles },
-  { name: "DaisyUI & shadcn/ui", category: "Frontend & UI", badgeBg: "bg-purple-500/15", badgeText: "text-purple-600 dark:text-purple-400", Icon: Layers },
-  { name: "TanStack Query", category: "Frontend & UI", badgeBg: "bg-rose-500/15", badgeText: "text-rose-600 dark:text-rose-400", Icon: Zap },
+  { name: "React.js", category: "Frontend & UI", badgeBg: "bg-cyan-500/15", badgeText: "", Icon: ReactIcon, isBrandSvg: true },
+  { name: "Next.js", category: "Frontend & UI", badgeBg: "bg-slate-900/10 dark:bg-white/10", badgeText: "", Icon: NextjsIcon, isBrandSvg: true },
+  { name: "Tailwind CSS", category: "Frontend & UI", badgeBg: "bg-sky-500/15", badgeText: "", Icon: TailwindIcon, isBrandSvg: true },
+  { name: "HTML5 & CSS3", category: "Frontend & UI", badgeBg: "bg-orange-500/15", badgeText: "", Icon: HtmlCssIcon, isBrandSvg: true },
+  { name: "Framer Motion", category: "Frontend & UI", badgeBg: "bg-fuchsia-500/15", badgeText: "", Icon: MotionIcon, isBrandSvg: true },
+  { name: "DaisyUI & shadcn/ui", category: "Frontend & UI", badgeBg: "bg-slate-500/15", badgeText: "", Icon: ShadcnIcon, isBrandSvg: true },
+  { name: "TanStack Query", category: "Frontend & UI", badgeBg: "bg-rose-500/15", badgeText: "", Icon: TanStackIcon, isBrandSvg: true },
 
   // Farhad's Backend, Auth, Payments & DB + FastAPI
-  { name: "Node.js", category: "Backend & DB", badgeBg: "bg-emerald-500/15", badgeText: "text-emerald-600 dark:text-emerald-400", Icon: Server },
-  { name: "Express.js", category: "Backend & DB", badgeBg: "bg-slate-500/15", badgeText: "text-slate-700 dark:text-slate-300", Icon: Server },
-  { name: "FastAPI", category: "Backend & DB", badgeBg: "bg-teal-600 text-white", badgeText: "", Icon: Zap },
-  { name: "JWT Auth", category: "Backend & DB", badgeBg: "bg-amber-500/15", badgeText: "text-amber-600 dark:text-amber-400", Icon: KeyRound },
-  { name: "Stripe Checkout", category: "Backend & DB", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-600 dark:text-indigo-400", Icon: CreditCard },
-  { name: "MongoDB", category: "Backend & DB", badgeBg: "bg-green-500/15", badgeText: "text-green-600 dark:text-green-400", Icon: Database },
-  { name: "PostgreSQL", category: "Backend & DB", badgeBg: "bg-blue-500/15", badgeText: "text-blue-600 dark:text-blue-400", Icon: Database },
-  { name: "Firebase", category: "Backend & DB", badgeBg: "bg-amber-500/15", badgeText: "text-amber-600 dark:text-amber-400", Icon: Flame },
+  { name: "Node.js", category: "Backend & DB", badgeBg: "bg-emerald-500/15", badgeText: "", Icon: NodejsIcon, isBrandSvg: true },
+  { name: "Express.js", category: "Backend & DB", badgeBg: "bg-slate-500/15", badgeText: "", Icon: ExpressIcon, isBrandSvg: true },
+  { name: "FastAPI", category: "Backend & DB", badgeBg: "bg-teal-500/15", badgeText: "", Icon: FastApiIcon, isBrandSvg: true },
+  { name: "JWT Auth", category: "Backend & DB", badgeBg: "bg-amber-500/15", badgeText: "", Icon: JwtIcon, isBrandSvg: true },
+  { name: "Stripe Checkout", category: "Backend & DB", badgeBg: "bg-indigo-500/15", badgeText: "", Icon: StripeIcon, isBrandSvg: true },
+  { name: "MongoDB", category: "Backend & DB", badgeBg: "bg-green-500/15", badgeText: "", Icon: MongoDbIcon, isBrandSvg: true },
+  { name: "PostgreSQL", category: "Backend & DB", badgeBg: "bg-blue-500/15", badgeText: "", Icon: PostgresIcon, isBrandSvg: true },
+  { name: "Firebase", category: "Backend & DB", badgeBg: "bg-amber-500/15", badgeText: "", Icon: FirebaseIcon, isBrandSvg: true },
 
   // Programming Hero AI & Agentic Stack
   { name: "LLMs", category: "AI & Agents", badgeBg: "bg-violet-500/15", badgeText: "text-violet-600 dark:text-violet-400", Icon: Sparkles },
@@ -77,19 +92,17 @@ const TECH_TILES: TechTile[] = [
   { name: "AI Tool & Func. Calling", category: "AI & Agents", badgeBg: "bg-indigo-500/15", badgeText: "text-indigo-600 dark:text-indigo-400", Icon: Layers },
   { name: "AI Evaluation", category: "AI & Agents", badgeBg: "bg-purple-500/15", badgeText: "text-purple-600 dark:text-purple-400", Icon: CheckCircle2 },
   { name: "AI Security & Guardrails", category: "AI & Agents", badgeBg: "bg-cyan-500/15", badgeText: "text-cyan-600 dark:text-cyan-400", Icon: ShieldCheck },
-  { name: "Workflow Automation", category: "AI & Agents", badgeBg: "bg-blue-500/15", badgeText: "text-blue-600 dark:text-blue-400", Icon: Workflow },
-  { name: "AI Automation", category: "AI & Agents", badgeBg: "bg-fuchsia-500/15", badgeText: "text-fuchsia-600 dark:text-fuchsia-400", Icon: Bot },
 
   // Farhad's Tools + Programming Hero SDLC & DevOps
-  { name: "Git & GitHub", category: "Tools & DevOps", badgeBg: "bg-slate-900 text-white dark:bg-white/90 dark:text-slate-950", badgeText: "", Icon: GitBranch },
-  { name: "VS Code", category: "Tools & DevOps", badgeBg: "bg-sky-500/15", badgeText: "text-sky-600 dark:text-sky-400", Icon: Code2 },
-  { name: "Linux (Garuda)", category: "Tools & DevOps", badgeBg: "bg-teal-500/15", badgeText: "text-teal-600 dark:text-teal-400", Icon: Terminal },
-  { name: "Vercel & Netlify", category: "Tools & DevOps", badgeBg: "bg-slate-900 text-white dark:bg-white/90 dark:text-slate-950", badgeText: "", Icon: Globe },
-  { name: "Figma", category: "Tools & DevOps", badgeBg: "bg-pink-500/15", badgeText: "text-pink-600 dark:text-pink-400", Icon: PenTool },
+  { name: "Git & GitHub", category: "Tools & DevOps", badgeBg: "bg-orange-500/15", badgeText: "", Icon: GitBrandIcon, isBrandSvg: true },
+  { name: "VS Code", category: "Tools & DevOps", badgeBg: "bg-sky-500/15", badgeText: "", Icon: VsCodeIcon, isBrandSvg: true },
+  { name: "Linux (Garuda)", category: "Tools & DevOps", badgeBg: "bg-slate-500/15", badgeText: "", Icon: LinuxIcon, isBrandSvg: true },
+  { name: "Vercel & Netlify", category: "Tools & DevOps", badgeBg: "bg-slate-500/15", badgeText: "", Icon: VercelIcon, isBrandSvg: true },
+  { name: "Figma", category: "Tools & DevOps", badgeBg: "bg-pink-500/15", badgeText: "", Icon: FigmaIcon, isBrandSvg: true },
   { name: "Modern SDLC", category: "Tools & DevOps", badgeBg: "bg-emerald-500/15", badgeText: "text-emerald-600 dark:text-emerald-400", Icon: Workflow },
   { name: "Software Testing", category: "Tools & DevOps", badgeBg: "bg-amber-500/15", badgeText: "text-amber-600 dark:text-amber-400", Icon: TestTube2 },
   { name: "Code Review", category: "Tools & DevOps", badgeBg: "bg-sky-500/15", badgeText: "text-sky-600 dark:text-sky-400", Icon: Terminal },
-  { name: "CI/CD Pipeline Fundamentals", category: "Tools & DevOps", badgeBg: "bg-violet-500/15", badgeText: "text-violet-600 dark:text-violet-400", Icon: Cpu },
+  { name: "CI/CD Pipeline Fundamentals", category: "Tools & DevOps", badgeBg: "bg-violet-500/15", badgeText: "text-violet-600 dark:text-violet-400", Icon: GitBranch },
   { name: "Production Deployment", category: "Tools & DevOps", badgeBg: "bg-rose-500/15", badgeText: "text-rose-600 dark:text-rose-400", Icon: Rocket },
 ];
 
@@ -199,7 +212,7 @@ export function Skills() {
                       <span
                         className={`grid size-11 shrink-0 place-items-center rounded-full ${tile.badgeBg} ${tile.badgeText} transition-transform group-hover:scale-110`}
                       >
-                        <Icon className="size-5" />
+                        <Icon className={tile.isBrandSvg ? "size-6" : "size-5"} />
                       </span>
                       <span className="text-sm font-bold leading-snug text-foreground">
                         {tile.name}
