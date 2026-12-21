@@ -216,11 +216,8 @@ export function useDynamicTestimonials() {
 export function useDynamicCertificates() {
   const [certificates, setCertificates] = useState<DynamicCertificate[]>(
     defaultCertificates.map((c, idx) => ({
+      ...c,
       id: `cert-${idx + 1}`,
-      title: c.title,
-      issuer: c.issuer,
-      date: c.date,
-      icon: c.icon,
     }))
   );
   const [loading, setLoading] = useState(true);

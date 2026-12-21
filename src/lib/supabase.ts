@@ -119,6 +119,12 @@ export interface DynamicCertificate {
   issuer: string;
   date: string;
   icon?: string;
+  image?: string;
+  badge?: string;
+  credentialId?: string;
+  summary?: string;
+  skills?: string[];
+  verifyUrl?: string;
 }
 
 export interface CaseStudySpotlightConfig {
@@ -557,7 +563,7 @@ const STORAGE_KEYS = {
   SPOTLIGHT: "farhad_portfolio_spotlight_project",
   SPOTLIGHT_CONFIG: "farhad_portfolio_spotlight_config",
   TESTIMONIALS: "farhad_portfolio_testimonials",
-  CERTIFICATES: "farhad_portfolio_certificates",
+  CERTIFICATES: "farhad_portfolio_certificates_v2",
   PROFILE_CONFIG: "farhad_portfolio_profile_config",
   HOME_SECTIONS: "farhad_portfolio_home_sections",
   ACHIEVEMENTS: "farhad_portfolio_achievements",
@@ -1512,22 +1518,16 @@ export const getCertificates = async (): Promise<DynamicCertificate[]> => {
         console.error(e);
       }
     }
-    const initial = defaultCertificates.map((c, idx) => ({
+    const initial: DynamicCertificate[] = defaultCertificates.map((c, idx) => ({
+      ...c,
       id: `cert-${idx + 1}`,
-      title: c.title,
-      issuer: c.issuer,
-      date: c.date,
-      icon: c.icon,
     }));
     localStorage.setItem(STORAGE_KEYS.CERTIFICATES, JSON.stringify(initial));
     return initial;
   }
   return defaultCertificates.map((c, idx) => ({
+    ...c,
     id: `cert-${idx + 1}`,
-    title: c.title,
-    issuer: c.issuer,
-    date: c.date,
-    icon: c.icon,
   }));
 };
 

@@ -15,6 +15,10 @@ import arthub from "@/assets/arthub.png";
 import hackathon from "@/assets/hackathon.jpg";
 import flyrank from "@/assets/flyrank.jpg";
 import fixitnow from "@/assets/fixitnow.png";
+import certPhExcellence from "@/assets/certificates/cert-ph-excellence.jpg";
+import certPhBlackbelt from "@/assets/certificates/cert-ph-blackbelt.jpg";
+import certSustCarnival from "@/assets/certificates/cert-sust-carnival.jpg";
+import certPhRecommendation from "@/assets/certificates/cert-ph-recommendation.png";
 
 export const profile = {
   name: "Md. Farhadul Islam",
@@ -569,27 +573,51 @@ export const testimonials = [
 
 export const certificates = [
   {
-    title: "AI-Complete Web Development — Level 1",
-    issuer: "Programming Hero, Batch 13",
-    date: "2025",
+    title: "Certificate of Completion with Excellence — Complete Web Development",
+    issuer: "Programming Hero · Batch-13",
+    date: "Jan 2026 – Aug 2026",
     icon: "award",
+    badge: "Excellence",
+    credentialId: "L2B7-1067",
+    image: certPhExcellence,
+    summary:
+      "Awarded for completing the Complete Web Development Course with Excellence, demonstrating proficiency across modern full-stack JavaScript, React.js, Next.js, Node.js, Express.js, MongoDB, and AI-powered engineering workflows.",
+    skills: ["React.js", "Next.js", "Node.js", "Express.js", "MongoDB", "AI Workflows"],
   },
   {
-    title: "AI-Driven Software Engineer — Level 2 (in progress)",
-    issuer: "Programming Hero, Batch 7",
-    date: "2026",
-    icon: "award",
+    title: "BLACKBELT <Web Developer/> — Job Placement Distinction",
+    issuer: "Programming Hero · Job Placement",
+    date: "Valid till Oct 2026",
+    icon: "trophy",
+    badge: "Blackbelt",
+    credentialId: "PH-B13-BLACKBELT",
+    image: certPhBlackbelt,
+    summary:
+      "Top-tier Blackbelt recognition awarded for outstanding performance in Complete Web Development (Batch 13) and Job Placement readiness across TypeScript, Next.js, React, Node.js, Express, and MongoDB.",
+    skills: ["TypeScript", "Next.js", "React", "Tailwind CSS", "Node.js", "MongoDB"],
   },
   {
-    title: "SUST CSE Carnival 2026 — 6th Place",
-    issuer: "Shahjalal University of Science & Technology",
+    title: "SUST CSE Carnival 2026 — Codex Community Hackathon",
+    issuer: "Shahjalal University of Science & Technology · bKash",
     date: "2026",
     icon: "trophy",
+    badge: "Hackathon",
+    credentialId: "SUST-CSE-2026",
+    image: certSustCarnival,
+    summary:
+      "Official Certificate of Participation in SUST CSE Carnival 2026 — Codex Community Hackathon presented by bKash and the Department of Computer Science and Engineering, SUST (where team placed 6th nationwide).",
+    skills: ["Hackathon", "System Design", "Rapid Prototyping", "Team Engineering"],
   },
   {
-    title: "Front-End AI Engineering Internship",
-    issuer: "FlyRank AI",
-    date: "2026",
+    title: "Letter of Recommendation — Endgame Program (ShopNest)",
+    issuer: "Programming Hero · CEO & Job Placement",
+    date: "Oct 2026",
     icon: "badge",
+    badge: "Recommendation",
+    credentialId: "PH-R 1207",
+    image: certPhRecommendation,
+    summary:
+      "Official recommendation endorsed by Jhankar Mahbub (Founder & CEO) and Ahmad Tarique Hasan (Manager, Job Placement) recognizing high-pressure delivery on the ShopNest project with team Zero_Bug_Zone.",
+    skills: ["ShopNest", "Team Leadership", "Full-Stack Delivery", "Problem Solving"],
   },
 ];
